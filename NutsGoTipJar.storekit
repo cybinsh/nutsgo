@@ -1,0 +1,160 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "A3F8E92C-4B17-4D01-9E55-82F9C1B7D401",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "6.00",
+      "familyShareable" : false,
+      "internalID" : "6701000001",
+      "localizations" : [
+        {
+          "description" : "请作者喝一杯咖啡，支持独立开发持续维护。",
+          "displayName" : "请喝一杯咖啡",
+          "locale" : "zh_CN"
+        },
+        {
+          "description" : "Buy the indie developer a coffee.",
+          "displayName" : "Buy a Coffee",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.chenyibo.nutsgo.tip.coffee",
+      "referenceName" : "Tip Coffee",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "18.00",
+      "familyShareable" : false,
+      "internalID" : "6701000002",
+      "localizations" : [
+        {
+          "description" : "请作者喝一杯奶茶，支持持续打磨更好用的体验。",
+          "displayName" : "请喝一杯奶茶",
+          "locale" : "zh_CN"
+        },
+        {
+          "description" : "Buy the indie developer a milk tea.",
+          "displayName" : "Buy a Milk Tea",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.chenyibo.nutsgo.tip.milktea",
+      "referenceName" : "Tip Milk Tea",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "38.00",
+      "familyShareable" : false,
+      "internalID" : "6701000003",
+      "localizations" : [
+        {
+          "description" : "请作者吃一顿简餐，感谢支持长期更新。",
+          "displayName" : "请吃一顿简餐",
+          "locale" : "zh_CN"
+        },
+        {
+          "description" : "Treat the indie developer to a nice meal.",
+          "displayName" : "Treat a Meal",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.chenyibo.nutsgo.tip.meal",
+      "referenceName" : "Tip Meal",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "68.00",
+      "familyShareable" : false,
+      "internalID" : "6701000004",
+      "localizations" : [
+        {
+          "description" : "请作者吃一顿大餐，感谢对独立开发的慷慨支持。",
+          "displayName" : "超级支持者赞助",
+          "locale" : "zh_CN"
+        },
+        {
+          "description" : "Treat the indie developer to a generous feast.",
+          "displayName" : "Super Supporter Tip",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.chenyibo.nutsgo.tip.feast",
+      "referenceName" : "Tip Feast",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6701000000",
+    "_developerTeamID" : "",
+    "_failTransactionsEnabled" : false,
+    "_lastSynchronizedDate" : 787300000,
+    "_locale" : "zh_CN",
+    "_storefront" : "CHN",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Service"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem"
+      }
+    ]
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
