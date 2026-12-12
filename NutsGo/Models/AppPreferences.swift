@@ -95,7 +95,7 @@ final class AppPreferences {
            let mode = AppAppearanceMode(rawValue: raw) {
             self.appearanceMode = mode
         } else {
-            self.appearanceMode = .system
+            self.appearanceMode = .dark
         }
 
         if let raw = defaults.string(forKey: Keys.profitColorScheme),
