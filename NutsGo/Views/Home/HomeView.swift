@@ -22,17 +22,9 @@ private struct HomeToolItem: Identifiable {
 struct HomeView: View {
     let onStartGameTap: () -> Void
 
-    @State private var emblemPatternIndex: Int = 0
+    @State private var emblemTapCount: Int = 0
     @State private var emblemPulse: Bool = false
     @State private var pulseResetTask: Task<Void, Never>? = nil
-
-    private static let emblemPatterns: [[CGFloat]] = [
-        [16, 26, 21, 36],
-        [32, 18, 34, 22],
-        [20, 36, 16, 30],
-        [36, 24, 32, 18],
-        [24, 30, 36, 26]
-    ]
 
     private let toolItems: [HomeToolItem] = [
         HomeToolItem(
@@ -107,12 +99,12 @@ struct HomeView: View {
                         )
                     )
 
-                // Subtle emerald-cyan ambient glow behind geek bar emblem
+                // Subtle emerald-cyan ambient glow behind app emblem
                 Circle()
                     .fill(
                         RadialGradient(
                             colors: [
-                                Color(red: 0.16, green: 0.80, blue: 0.58).opacity(emblemPulse ? 0.46 : 0.24),
+                                Color(red: 0.16, green: 0.80, blue: 0.58).opacity(emblemPulse ? 0.52 : 0.26),
                                 Color.clear
                             ],
                             center: .center,
@@ -121,7 +113,7 @@ struct HomeView: View {
                         )
                     )
                     .frame(width: 144, height: 144)
-                    .scaleEffect(emblemPulse ? 1.18 : 1.0)
+                    .scaleEffect(emblemPulse ? 1.22 : 1.0)
                     .offset(x: 124, y: 0)
                     .animation(.spring(response: 0.32, dampingFraction: 0.62), value: emblemPulse)
 
@@ -139,7 +131,7 @@ struct HomeView: View {
 
                     Spacer(minLength: 8)
 
-                    geekBarsEmblem
+                    appLogoEmblem
                 }
                 .padding(.horizontal, 18)
                 .padding(.vertical, 14)
@@ -147,7 +139,7 @@ struct HomeView: View {
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(Color.white.opacity(emblemPulse ? 0.18 : 0.09), lineWidth: 0.8)
+                    .strokeBorder(Color.white.opacity(emblemPulse ? 0.20 : 0.09), lineWidth: 0.8)
             )
             .shadow(color: Color.black.opacity(0.14), radius: 10, x: 0, y: 5)
         }
@@ -157,59 +149,51 @@ struct HomeView: View {
 
     private func triggerEmblemTap() {
         AppTheme.hapticImpact()
-        emblemPatternIndex = (emblemPatternIndex + 1) % Self.emblemPatterns.count
+        emblemTapCount += 1
         emblemPulse = true
         pulseResetTask?.cancel()
         pulseResetTask = Task {
-            try? await Task.sleep(for: .milliseconds(210))
+            try? await Task.sleep(for: .milliseconds(260))
             guard !Task.isCancelled else { return }
             emblemPulse = false
         }
     }
 
-    private var geekBarsEmblem: some View {
-        let heights = Self.emblemPatterns[emblemPatternIndex]
-        return HStack(alignment: .bottom, spacing: 5) {
-            ForEach(0..<heights.count, id: \.self) { index in
-                let height = heights[index]
-                let normalizedOpacity = 0.42 + Double((height - 16) / 20) * 0.58
-                geekBar(height: height, opacity: min(max(normalizedOpacity, 0.42), 1.0))
-                    .animation(
-                        .spring(response: 0.34, dampingFraction: 0.54)
-                            .delay(Double(index) * 0.032),
-                        value: emblemPatternIndex
+    private var appLogoEmblem: some View {
+        let tiltDirection: Double = emblemTapCount.isMultiple(of: 2) ? 1.0 : -1.0
+        return Image("AppLogo")
+            .resizable()
+            .scaledToFill()
+            .frame(width: 52, height: 52)
+            .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 13, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color(red: 0.22, green: 0.90, blue: 0.64).opacity(emblemPulse ? 0.85 : 0.42),
+                                Color(red: 0.14, green: 0.68, blue: 0.96).opacity(emblemPulse ? 0.70 : 0.26)
+                            ],
+                            startPoint: .topTrailing,
+                            endPoint: .bottomLeading
+                        ),
+                        lineWidth: emblemPulse ? 1.4 : 0.9
                     )
-            }
-        }
-        .frame(height: 36, alignment: .bottom)
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Color.white.opacity(emblemPulse ? 0.11 : 0.06))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .strokeBorder(Color.white.opacity(emblemPulse ? 0.22 : 0.08), lineWidth: 0.6)
-                )
-        )
-        .scaleEffect(emblemPulse ? 1.08 : 1.0)
-        .animation(.spring(response: 0.26, dampingFraction: 0.58), value: emblemPulse)
-        .accessibilityHidden(true)
-    }
-
-    private func geekBar(height: CGFloat, opacity: Double) -> some View {
-        RoundedRectangle(cornerRadius: 3, style: .continuous)
-            .fill(
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.22, green: 0.90, blue: 0.64).opacity(opacity),
-                        Color(red: 0.14, green: 0.68, blue: 0.96).opacity(opacity * 0.85)
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
             )
-            .frame(width: 7, height: height)
+            .shadow(
+                color: Color(red: 0.16, green: 0.80, blue: 0.58).opacity(emblemPulse ? 0.45 : 0.20),
+                radius: emblemPulse ? 12 : 6,
+                x: 0,
+                y: 2
+            )
+            .scaleEffect(emblemPulse ? 1.10 : 1.0)
+            .rotation3DEffect(
+                .degrees(emblemPulse ? 12 * tiltDirection : 0),
+                axis: (x: 0.2, y: 1.0, z: 0.1),
+                perspective: 0.6
+            )
+            .animation(.spring(response: 0.30, dampingFraction: 0.56), value: emblemPulse)
+            .accessibilityHidden(true)
     }
 
     // MARK: - Start Game
