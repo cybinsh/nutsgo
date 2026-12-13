@@ -504,7 +504,7 @@ struct SettlementDetailView: View {
 
             if showCustomPerHandEditor {
                 HStack(spacing: 8) {
-                    Text("每手筹码")
+                    Text("每手积分")
                         .font(.caption)
                         .foregroundStyle(.secondary)
 

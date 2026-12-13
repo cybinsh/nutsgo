@@ -209,17 +209,17 @@ struct HomeView: View {
                         .fill(Color.green.opacity(0.14))
                         .frame(width: 56, height: 56)
 
-                    Image(systemName: "play.circle.fill")
-                        .font(.system(size: 28, weight: .semibold))
+                    Image(systemName: "doc.badge.plus")
+                        .font(.system(size: 26, weight: .semibold))
                         .foregroundStyle(.green)
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("开一局")
+                    Text("开始记分")
                         .font(.title3.weight(.bold))
                         .foregroundStyle(.primary)
 
-                    Text("立即新建多人对局并实时计分")
+                    Text("立即创建多人记分单并实时统计")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
