@@ -348,7 +348,7 @@ struct RecordsHubView: View {
                     }
                 }
             }
-            .onChange(of: navigationPath) { _, newPath in
+            .onChange(of: navigationPath) { oldPath, newPath in
                 #if os(iOS)
                 if backgroundDragOffset != 0 {
                     backgroundDragOffset = 0
@@ -358,7 +358,7 @@ struct RecordsHubView: View {
                     exitEditMode()
                 }
                 guard let draftID = draftSettlementID else { return }
-                if !newPath.contains(.settlement(draftID)) {
+                if oldPath.contains(.settlement(draftID)) && !newPath.contains(.settlement(draftID)) {
                     discardUntouchedDraft(id: draftID)
                 }
             }

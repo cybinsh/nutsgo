@@ -1,12 +1,18 @@
 import SwiftUI
+import SwiftData
 
-private enum HomeToolKind: String, Identifiable {
+enum HomeToolKind: String, Identifiable, Hashable {
     case equity
     case callFold
     case timer
     case quickMath
 
     var id: String { rawValue }
+}
+
+enum HomeRoute: Hashable {
+    case tool(HomeToolKind)
+    case settlement(UUID)
 }
 
 private struct HomeToolItem: Identifiable {
@@ -20,7 +26,15 @@ private struct HomeToolItem: Identifiable {
 }
 
 struct HomeView: View {
+    let sessions: [GameSession]
+    let settlements: [GameSettlement]
+    @Binding var navigationPath: [HomeRoute]
+    @Binding var pendingSettlement: GameSettlement?
+    @Binding var draftSettlementID: UUID?
     let onStartGameTap: () -> Void
+
+    @Environment(\.modelContext) private var modelContext
+    @Environment(AppLockManager.self) private var appLock
 
     @State private var emblemTapCount: Int = 0
     @State private var emblemPulse: Bool = false
@@ -62,8 +76,20 @@ struct HomeView: View {
         GridItem(.flexible(), spacing: 12)
     ]
 
+    private var suggestedLocations: [String] {
+        SettlementCreationHelper.suggestedLocations(from: settlements)
+    }
+
+    private var lastGamePlayerCandidates: [SelectablePlayerCandidate] {
+        SettlementCreationHelper.lastGamePlayerCandidates(from: settlements)
+    }
+
+    private var otherHistoricalPlayerCandidates: [SelectablePlayerCandidate] {
+        SettlementCreationHelper.otherHistoricalPlayerCandidates(from: settlements)
+    }
+
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $navigationPath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     showcaseBanner
@@ -77,7 +103,107 @@ struct HomeView: View {
             .appPageNavigationBar(title: "首页") {
                 EmptyView()
             }
+            .navigationDestination(for: HomeRoute.self) { route in
+                switch route {
+                case .tool(let kind):
+                    switch kind {
+                    case .equity:
+                        EquityCalculatorView()
+                    case .callFold:
+                        CallFoldView()
+                    case .timer:
+                        CountdownTimerView()
+                    case .quickMath:
+                        QuickMathView()
+                    }
+                case .settlement(let id):
+                    if let target = resolveSettlement(id: id) {
+                        SettlementDetailView(
+                            settlement: target,
+                            sessions: sessions,
+                            suggestedLocations: suggestedLocations,
+                            locationLastPerHand: SettlementCreationHelper.latestPerHandByLocation(
+                                from: settlements,
+                                excluding: target.id
+                            ),
+                            lastGamePlayerCandidates: lastGamePlayerCandidates,
+                            otherHistoricalPlayerCandidates: otherHistoricalPlayerCandidates,
+                            onSaveAndPersist: { settlement in
+                                if draftSettlementID == settlement.id {
+                                    draftSettlementID = nil
+                                }
+                                SettlementCreationHelper.saveAndPersist(
+                                    settlement,
+                                    context: modelContext,
+                                    isDecoyMode: appLock.isDecoyMode
+                                )
+                            },
+                            onMarkEdited: { settlement in
+                                if draftSettlementID == settlement.id {
+                                    draftSettlementID = nil
+                                }
+                            },
+                            onDeleteSettlement: { settlement in
+                                deleteSettlement(settlement)
+                            }
+                        )
+                    } else {
+                        EmptyStateView(
+                            title: "该对局已删除",
+                            subtitle: "请返回首页或前往战绩列表查看其他记录。"
+                        )
+                        .padding(16)
+                        .background(AppTheme.groupedBackground)
+                    }
+                }
+            }
+            .onChange(of: navigationPath) { oldPath, newPath in
+                guard let draftID = draftSettlementID else { return }
+                if oldPath.contains(.settlement(draftID)) && !newPath.contains(.settlement(draftID)) {
+                    discardUntouchedDraft(id: draftID)
+                }
+            }
         }
+    }
+
+    private func resolveSettlement(id: UUID) -> GameSettlement? {
+        if let found = settlements.first(where: { $0.id == id }) {
+            return found
+        }
+        if let pending = pendingSettlement, pending.id == id {
+            return pending
+        }
+        return nil
+    }
+
+    private func discardUntouchedDraft(id: UUID) {
+        draftSettlementID = nil
+        if let target = resolveSettlement(id: id) {
+            if pendingSettlement?.id == id {
+                pendingSettlement = nil
+            }
+            SettlementCreationHelper.deleteSettlement(
+                target,
+                context: modelContext,
+                isDecoyMode: appLock.isDecoyMode
+            )
+        }
+    }
+
+    private func deleteSettlement(_ settlement: GameSettlement) {
+        let deletedID = settlement.id
+        if draftSettlementID == deletedID {
+            draftSettlementID = nil
+        }
+        navigationPath.removeAll { $0 == .settlement(deletedID) }
+        if pendingSettlement?.id == deletedID {
+            pendingSettlement = nil
+        }
+        SettlementCreationHelper.deleteSettlement(
+            settlement,
+            context: modelContext,
+            isDecoyMode: appLock.isDecoyMode
+        )
     }
 
     // MARK: - Minimalist Geek Showcase Banner
@@ -247,18 +373,7 @@ struct HomeView: View {
 
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(toolItems) { item in
-                    NavigationLink {
-                        switch item.kind {
-                        case .equity:
-                            EquityCalculatorView()
-                        case .callFold:
-                            CallFoldView()
-                        case .timer:
-                            CountdownTimerView()
-                        case .quickMath:
-                            QuickMathView()
-                        }
-                    } label: {
+                    NavigationLink(value: HomeRoute.tool(item.kind)) {
                         VStack(spacing: 12) {
                             ZStack {
                                 RoundedRectangle(cornerRadius: 14, style: .continuous)

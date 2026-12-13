@@ -24,6 +24,8 @@ struct ContentView: View {
     @Query(sort: \GameSettlement.createdAt, order: .reverse) private var settlements: [GameSettlement]
 
     @State private var lastNonActionTab: AppTab = .home
+    @State private var homeNavigationPath: [HomeRoute] = []
+    @State private var pendingCreateGameInHome: Bool = false
     @State private var recordsSegment: RecordsSegment = .personal
     @State private var recordsNavigationPath: [RecordsRoute] = []
     @State private var pendingSettlement: GameSettlement? = nil
@@ -34,6 +36,13 @@ struct ContentView: View {
 
     private var isProtectedContentLocked: Bool {
         appLock.isPasscodeEnabled && !appLock.isUnlocked
+    }
+
+    private var hasActiveHomeSettlement: Bool {
+        homeNavigationPath.contains {
+            if case .settlement = $0 { return true }
+            return false
+        }
     }
 
     private var records: [SessionRecord] {
@@ -47,7 +56,14 @@ struct ContentView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             TabView(selection: $selectedTab) {
-                HomeView(onStartGameTap: { startNewMultiplayerGame() })
+                HomeView(
+                    sessions: sessions,
+                    settlements: settlements,
+                    navigationPath: $homeNavigationPath,
+                    pendingSettlement: $pendingSettlement,
+                    draftSettlementID: $draftSettlementID,
+                    onStartGameTap: { startNewMultiplayerGame(presentInHome: true) }
+                )
                     .tabItem {
                         Label("首页", systemImage: "square.grid.2x2")
                     }
@@ -130,26 +146,36 @@ struct ContentView: View {
             if selectedTab != .createSettlement {
                 lastNonActionTab = selectedTab
             }
-            appLock.isOnProtectedTab = selectedTab.isProtected
+            updateProtectedTabState()
             consumePendingCreateGameIfUnlocked()
         }
         .onChange(of: selectedTab) { _, newTab in
             if newTab == .createSettlement {
                 selectedTab = lastNonActionTab
                 AppTheme.hapticImpact()
-                startNewMultiplayerGame()
+                startNewMultiplayerGame(presentInHome: false)
             } else {
                 lastNonActionTab = newTab
-                appLock.isOnProtectedTab = newTab.isProtected
+                updateProtectedTabState()
                 if newTab != .records {
                     pendingCreateGameAfterUnlock = false
+                    pendingCreateGameInHome = false
                 }
             }
+        }
+        .onChange(of: homeNavigationPath) { _, _ in
+            updateProtectedTabState()
         }
         .onChange(of: appLock.isUnlocked) { _, unlocked in
             if unlocked {
                 consumePendingCreateGameIfUnlocked()
+            } else if appLock.isPasscodeEnabled && hasActiveHomeSettlement {
+                homeNavigationPath.removeAll {
+                    if case .settlement = $0 { return true }
+                    return false
+                }
             }
+            updateProtectedTabState()
         }
         .sheet(isPresented: $showAddSession) {
             SessionEditorView(
@@ -165,15 +191,22 @@ struct ContentView: View {
         }
     }
 
-    private func consumePendingCreateGameIfUnlocked() {
-        guard pendingCreateGameAfterUnlock, !isProtectedContentLocked else { return }
-        pendingCreateGameAfterUnlock = false
-        startNewMultiplayerGame()
+    private func updateProtectedTabState() {
+        appLock.isOnProtectedTab = selectedTab.isProtected || (selectedTab == .home && hasActiveHomeSettlement)
     }
 
-    private func startNewMultiplayerGame() {
+    private func consumePendingCreateGameIfUnlocked() {
+        guard pendingCreateGameAfterUnlock, !isProtectedContentLocked else { return }
+        let presentInHome = pendingCreateGameInHome
+        pendingCreateGameAfterUnlock = false
+        pendingCreateGameInHome = false
+        startNewMultiplayerGame(presentInHome: presentInHome)
+    }
+
+    private func startNewMultiplayerGame(presentInHome: Bool = false) {
         if isProtectedContentLocked {
             pendingCreateGameAfterUnlock = true
+            pendingCreateGameInHome = presentInHome
             recordsSegment = .settlement
             selectedTab = .records
             lastNonActionTab = .records
@@ -185,6 +218,8 @@ struct ContentView: View {
         if let existingDraftID = draftSettlementID,
            let oldDraft = settlements.first(where: { $0.id == existingDraftID })
                ?? (pendingSettlement?.id == existingDraftID ? pendingSettlement : nil) {
+            homeNavigationPath.removeAll { $0 == .settlement(existingDraftID) }
+            recordsNavigationPath.removeAll { $0 == .settlement(existingDraftID) }
             SettlementCreationHelper.deleteSettlement(
                 oldDraft,
                 context: modelContext,
@@ -200,10 +235,18 @@ struct ContentView: View {
         )
         pendingSettlement = created
         draftSettlementID = created.id
-        recordsSegment = .settlement
-        recordsNavigationPath = [.settlement(created.id)]
-        selectedTab = .records
-        lastNonActionTab = .records
+
+        if presentInHome {
+            homeNavigationPath = [.settlement(created.id)]
+            selectedTab = .home
+            lastNonActionTab = .home
+        } else {
+            recordsSegment = .settlement
+            recordsNavigationPath = [.settlement(created.id)]
+            selectedTab = .records
+            lastNonActionTab = .records
+        }
+        updateProtectedTabState()
     }
 
     #if os(iOS)

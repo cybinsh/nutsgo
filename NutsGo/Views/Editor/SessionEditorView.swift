@@ -386,7 +386,7 @@ struct SessionEditorView: View {
             directAmountText = formatEditableNumber(abs(session.netProfit))
         } else {
             durationText = formatEditableNumber(preferences.defaultDurationHours)
-            location = suggestedLocations.first ?? ""
+            location = ""
             date = Date()
         }
     }
