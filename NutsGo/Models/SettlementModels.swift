@@ -1,5 +1,11 @@
 import Foundation
 
+struct SelectablePlayerCandidate: Identifiable, Hashable, Sendable {
+    var id: String { name }
+    let name: String
+    let isMe: Bool
+}
+
 struct SettlementPlayerRecord: Identifiable, Hashable, Sendable {
     let id: UUID
     let name: String
@@ -61,10 +67,6 @@ struct SettlementSummary: Equatable, Sendable {
 
     var isSettled: Bool {
         playerCount > 0 && abs(finalNetSum) < 0.005
-    }
-
-    var isRawBalanced: Bool {
-        abs(rawCashBalance) < 0.005
     }
 }
 

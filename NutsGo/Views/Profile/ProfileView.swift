@@ -1,11 +1,7 @@
 import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
-#if canImport(UIKit)
 import UIKit
-#elseif canImport(AppKit)
-import AppKit
-#endif
 
 struct ProfileView: View {
     let sessions: [GameSession]
@@ -40,11 +36,7 @@ struct ProfileView: View {
                 dataManagementSection
                 supportSection
             }
-            #if os(iOS)
             .listStyle(.insetGrouped)
-            #else
-            .listStyle(.inset)
-            #endif
             .appPageNavigationBar(title: "我的") {
                 EmptyView()
             }
@@ -346,18 +338,7 @@ struct ProfileView: View {
                 sessions: sessions,
                 settlements: settlements
             )
-            #if os(iOS)
             SystemSharePresenter.present(items: [url])
-            #elseif canImport(AppKit)
-            let panel = NSSavePanel()
-            panel.nameFieldStringValue = url.lastPathComponent
-            panel.allowedContentTypes = [.json]
-            if panel.runModal() == .OK, let dest = panel.url {
-                let data = try Data(contentsOf: url)
-                try data.write(to: dest, options: .atomic)
-                statusBanner = "已保存全量备份到 \(dest.lastPathComponent)。"
-            }
-            #endif
         } catch {
             statusBanner = "生成备份失败：\(error.localizedDescription)"
         }
@@ -473,18 +454,11 @@ private struct ContactUsView: View {
         }
         .background(AppTheme.groupedBackground)
         .navigationTitle("联系我们")
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 
     private func copyEmail() {
-        #if canImport(UIKit)
         UIPasteboard.general.string = email
-        #elseif canImport(AppKit)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(email, forType: .string)
-        #endif
         AppTheme.hapticImpact()
         didCopyEmail = true
         Task {
@@ -527,9 +501,7 @@ private struct PrivacyPolicyView: View {
         }
         .background(AppTheme.groupedBackground)
         .navigationTitle("隐私说明")
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 
     private func policyBlock(title: String, body: String) -> some View {

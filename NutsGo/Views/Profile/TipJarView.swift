@@ -22,9 +22,7 @@ struct TipJarView: View {
         }
         .background(AppTheme.groupedBackground)
         .navigationTitle("打赏作者")
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
         .task {
             await tipJar.loadProductsIfNeeded()
         }
@@ -85,7 +83,7 @@ struct TipJarView: View {
                     .font(.title3.weight(.bold))
                     .foregroundStyle(.primary)
 
-                Text("「\(AppBranding.displayName)」是一款独立开发的纯本地记账工具，无广告、无订阅、全部核心功能免费。如果它在聚会记分时帮到了你，欢迎随心打赏支持后续打磨。")
+                Text("「\(AppBranding.displayName)」是一款独立开发的纯本地记账工具，纯净无广告。如果它在聚会记分时帮到了你，欢迎随心打赏支持后续打磨。")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -274,7 +272,7 @@ struct TipJarView: View {
                 .foregroundStyle(.secondary)
                 .padding(.top, 2)
 
-            Text("打赏完全自愿，通过 Apple 应用内购买安全完成。App 全部功能均永久免费开放，打赏不会解锁额外付费限制。")
+            Text("打赏完全自愿，通过 Apple 应用内购买安全完成，纯属对独立开发者的心意支持，与会员权益或功能解锁无关。")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineSpacing(2)

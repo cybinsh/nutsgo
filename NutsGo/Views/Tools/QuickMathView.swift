@@ -59,7 +59,6 @@ struct QuickMathView: View {
                 AppTheme.hapticSelection()
             }
 
-            #if os(iOS)
             TabView(selection: $selectedCategory) {
                 pageScrollContainer { matchupsContent }
                     .tag(QuickMathCategory.matchups)
@@ -75,26 +74,10 @@ struct QuickMathView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            #else
-            pageScrollContainer {
-                switch selectedCategory {
-                case .matchups:
-                    matchupsContent
-                case .flopHits:
-                    flopHitsContent
-                case .draws:
-                    drawsContent
-                case .potOdds:
-                    potOddsContent
-                }
-            }
-            #endif
         }
         .background(AppTheme.groupedBackground)
         .navigationTitle("概率速算")
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
     }
 
     private func pageScrollContainer<Content: View>(
@@ -672,9 +655,7 @@ struct QuickMathView: View {
                     TextField("200", text: $potAmountText)
                         .font(.system(.headline, design: .rounded, weight: .bold))
                         .monospacedDigit()
-                        #if os(iOS)
                         .keyboardType(.decimalPad)
-                        #endif
                         .padding(.horizontal, 12)
                         .padding(.vertical, 9)
                         .background(
@@ -690,9 +671,7 @@ struct QuickMathView: View {
                     TextField("100", text: $betAmountText)
                         .font(.system(.headline, design: .rounded, weight: .bold))
                         .monospacedDigit()
-                        #if os(iOS)
                         .keyboardType(.decimalPad)
-                        #endif
                         .padding(.horizontal, 12)
                         .padding(.vertical, 9)
                         .background(

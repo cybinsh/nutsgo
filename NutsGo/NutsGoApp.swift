@@ -1,8 +1,6 @@
 import SwiftUI
 import SwiftData
-#if canImport(UIKit)
 import UIKit
-#endif
 
 /// Lazily creates the real persistent SwiftData container only when entering normal mode,
 /// and provides a fresh in-memory container when unlocked with the empty-data passcode (`1234`),
@@ -17,7 +15,6 @@ final class AppModelContainerStore {
 
     private var persistentContainer: ModelContainer?
     private var decoyContainer: ModelContainer?
-    private(set) var didFallbackToMemory: Bool = false
 
     func container(isDecoyMode: Bool) -> ModelContainer {
         if isDecoyMode {
@@ -36,7 +33,6 @@ final class AppModelContainerStore {
             do {
                 container = try ModelContainer(for: Self.schema)
             } catch {
-                didFallbackToMemory = true
                 container = makeInMemoryContainer()
             }
             #if DEBUG
@@ -71,18 +67,14 @@ struct NutsGoApp: App {
     @State private var selectedTab: AppTab = .home
     @State private var pendingCreateGameAfterUnlock: Bool = false
     @State private var isAppInactive: Bool = false
-    #if canImport(UIKit)
     @State private var privacyShield: PrivacyShieldController
-    #endif
 
     init() {
         let prefs = AppPreferences()
         let lock = AppLockManager()
         _preferences = State(initialValue: prefs)
         _appLock = State(initialValue: lock)
-        #if canImport(UIKit)
         _privacyShield = State(initialValue: PrivacyShieldController(appLock: lock, preferences: prefs))
-        #endif
     }
 
     private var shouldShowPrivacyShield: Bool {
@@ -134,7 +126,6 @@ struct NutsGoApp: App {
                     break
                 }
             }
-            #if canImport(UIKit)
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
                 isAppInactive = true
             }
@@ -145,7 +136,6 @@ struct NutsGoApp: App {
                 isAppInactive = true
                 appLock.lockIfNeeded()
             }
-            #endif
         }
     }
 }

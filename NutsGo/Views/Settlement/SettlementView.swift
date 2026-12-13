@@ -93,13 +93,9 @@ struct SettlementListContentView: View {
                 }
             }
         }
-        #if os(iOS)
         .listStyle(.insetGrouped)
         .listSectionSpacing(12)
         .contentMargins(.top, 0, for: .scrollContent)
-        #else
-        .listStyle(.inset)
-        #endif
     }
 
     private func toggleSelection(for settlement: GameSettlement) {
@@ -247,24 +243,6 @@ struct SettlementListContentView: View {
                             settlementToDelete = settlement
                         }
                 )
-                #if os(macOS)
-                .contextMenu {
-                    if !settlement.players.isEmpty {
-                        Button {
-                            AppTheme.hapticImpact()
-                            onDuplicateSettlement(settlement)
-                        } label: {
-                            Label("复制全部 \(settlement.players.count) 人开新局", systemImage: "doc.on.doc")
-                        }
-                    }
-
-                    Button(role: .destructive) {
-                        settlementToDelete = settlement
-                    } label: {
-                        Label("删除对局", systemImage: "trash")
-                    }
-                }
-                #endif
             }
         }
         .padding(.vertical, 4)
@@ -398,188 +376,5 @@ struct SettlementListContentView: View {
     private static func formatSlashDate(_ date: Date) -> String {
         let components = Calendar.current.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d/%02d/%02d", components.year ?? 2026, components.month ?? 1, components.day ?? 1)
-    }
-}
-
-struct SettlementView: View {
-    let sessions: [GameSession]
-    let settlements: [GameSettlement]
-
-    @Environment(\.modelContext) private var modelContext
-    @Environment(AppPreferences.self) private var preferences
-    @Environment(AppLockManager.self) private var appLock
-
-    @State private var navigationPath: [RecordsRoute] = []
-    @State private var pendingSettlement: GameSettlement? = nil
-    @State private var draftSettlementID: UUID? = nil
-
-    private var visibleSettlements: [GameSettlement] {
-        guard let draftID = draftSettlementID else { return settlements }
-        return settlements.filter { $0.id != draftID }
-    }
-
-    private var suggestedLocations: [String] {
-        SettlementCreationHelper.suggestedLocations(from: settlements)
-    }
-
-    private var lastGamePlayerCandidates: [SelectablePlayerCandidate] {
-        SettlementCreationHelper.lastGamePlayerCandidates(from: settlements)
-    }
-
-    private var otherHistoricalPlayerCandidates: [SelectablePlayerCandidate] {
-        SettlementCreationHelper.otherHistoricalPlayerCandidates(from: settlements)
-    }
-
-    var body: some View {
-        NavigationStack(path: $navigationPath) {
-            SettlementListContentView(
-                settlements: visibleSettlements,
-                onSelectSettlement: { settlement in
-                    navigationPath.append(.settlement(settlement.id))
-                },
-                onRequestNewSettlement: { startQuickSettlement() },
-                onDuplicateSettlement: duplicateSettlement,
-                onDeleteSettlement: deleteSettlement
-            )
-            .appPageNavigationBar(title: "多人对局") {
-                Button {
-                    AppTheme.hapticImpact()
-                    startQuickSettlement()
-                } label: {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.title3)
-                }
-                .accessibilityLabel("新建多人对局")
-            }
-            .navigationDestination(for: RecordsRoute.self) { route in
-                switch route {
-                case .settlement(let id):
-                    if let target = resolveSettlement(id: id) {
-                        SettlementDetailView(
-                            settlement: target,
-                            sessions: sessions,
-                            suggestedLocations: suggestedLocations,
-                            locationLastPerHand: SettlementCreationHelper.latestPerHandByLocation(
-                                from: settlements,
-                                excluding: target.id
-                            ),
-                            lastGamePlayerCandidates: lastGamePlayerCandidates,
-                            otherHistoricalPlayerCandidates: otherHistoricalPlayerCandidates,
-                            onSaveAndPersist: { settlement in
-                                if draftSettlementID == settlement.id {
-                                    draftSettlementID = nil
-                                }
-                                SettlementCreationHelper.saveAndPersist(
-                                    settlement,
-                                    context: modelContext,
-                                    isDecoyMode: appLock.isDecoyMode
-                                )
-                            },
-                            onMarkEdited: { settlement in
-                                if draftSettlementID == settlement.id {
-                                    draftSettlementID = nil
-                                }
-                            },
-                            onDeleteSettlement: { settlement in
-                                deleteSettlement(settlement)
-                            }
-                        )
-                    } else {
-                        EmptyStateView(
-                            title: "该对局已删除",
-                            subtitle: "请返回历史结算列表查看其他对局。"
-                        )
-                        .padding(16)
-                        .background(AppTheme.groupedBackground)
-                    }
-                case .session:
-                    EmptyView()
-                }
-            }
-            .onChange(of: navigationPath) { _, newPath in
-                guard let draftID = draftSettlementID else { return }
-                if !newPath.contains(.settlement(draftID)) {
-                    draftSettlementID = nil
-                    if let target = resolveSettlement(id: draftID) {
-                        if pendingSettlement?.id == draftID {
-                            pendingSettlement = nil
-                        }
-                        SettlementCreationHelper.deleteSettlement(
-                            target,
-                            context: modelContext,
-                            isDecoyMode: appLock.isDecoyMode
-                        )
-                    }
-                }
-            }
-        }
-    }
-
-    private func startQuickSettlement() {
-        let created = SettlementCreationHelper.createQuickSettlement(
-            preferences: preferences,
-            context: modelContext,
-            isDecoyMode: appLock.isDecoyMode
-        )
-        pendingSettlement = created
-        draftSettlementID = created.id
-        navigationPath = [.settlement(created.id)]
-    }
-
-    private func resolveSettlement(id: UUID) -> GameSettlement? {
-        if let found = settlements.first(where: { $0.id == id }) {
-            return found
-        }
-        if let pending = pendingSettlement, pending.id == id {
-            return pending
-        }
-        return nil
-    }
-
-    private func createSettlement(
-        date: Date,
-        location: String,
-        defaultBuyIn: Double,
-        durationHours: Double,
-        initialPlayers: [SelectablePlayerCandidate]
-    ) {
-        let created = SettlementCreationHelper.createSettlement(
-            date: date,
-            location: location,
-            defaultBuyIn: defaultBuyIn,
-            durationHours: durationHours,
-            initialPlayers: initialPlayers,
-            context: modelContext,
-            isDecoyMode: appLock.isDecoyMode
-        )
-        pendingSettlement = created
-        navigationPath = [.settlement(created.id)]
-    }
-
-    private func duplicateSettlement(_ source: GameSettlement) {
-        let candidates = source.sortedPlayers.map {
-            SelectablePlayerCandidate(name: $0.name, isMe: $0.isMe)
-        }
-        let perHand = source.defaultBuyIn > 0 ? source.defaultBuyIn : 200
-        createSettlement(
-            date: Date(),
-            location: source.location,
-            defaultBuyIn: perHand,
-            durationHours: source.durationHours,
-            initialPlayers: candidates
-        )
-    }
-
-    private func deleteSettlement(_ settlement: GameSettlement) {
-        let deletedID = settlement.id
-        navigationPath.removeAll { $0 == .settlement(deletedID) }
-        if pendingSettlement?.id == deletedID {
-            pendingSettlement = nil
-        }
-        SettlementCreationHelper.deleteSettlement(
-            settlement,
-            context: modelContext,
-            isDecoyMode: appLock.isDecoyMode
-        )
     }
 }

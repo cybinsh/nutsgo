@@ -139,10 +139,6 @@ final class TipJarStore {
     var thankYouTier: TipTier? = nil
     var alertMessage: String? = nil
 
-    var hasProducts: Bool {
-        !productsByID.isEmpty
-    }
-
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         self.tipCount = max(0, defaults.integer(forKey: Keys.tipCount))

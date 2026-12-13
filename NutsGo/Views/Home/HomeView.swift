@@ -142,9 +142,6 @@ struct HomeView: View {
                                 if draftSettlementID == settlement.id {
                                     draftSettlementID = nil
                                 }
-                            },
-                            onDeleteSettlement: { settlement in
-                                deleteSettlement(settlement)
                             }
                         )
                     } else {
@@ -188,22 +185,6 @@ struct HomeView: View {
                 isDecoyMode: appLock.isDecoyMode
             )
         }
-    }
-
-    private func deleteSettlement(_ settlement: GameSettlement) {
-        let deletedID = settlement.id
-        if draftSettlementID == deletedID {
-            draftSettlementID = nil
-        }
-        navigationPath.removeAll { $0 == .settlement(deletedID) }
-        if pendingSettlement?.id == deletedID {
-            pendingSettlement = nil
-        }
-        SettlementCreationHelper.deleteSettlement(
-            settlement,
-            context: modelContext,
-            isDecoyMode: appLock.isDecoyMode
-        )
     }
 
     // MARK: - Minimalist Geek Showcase Banner

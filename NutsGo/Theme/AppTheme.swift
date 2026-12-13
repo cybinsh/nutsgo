@@ -64,14 +64,6 @@ enum AppTheme {
         }
     }
 
-    static func outcomeColor(_ outcome: SessionOutcome, scheme: ProfitColorScheme, colorScheme: ColorScheme) -> Color {
-        switch outcome {
-        case .win: return positiveColor(scheme: scheme, colorScheme: colorScheme)
-        case .loss: return negativeColor(scheme: scheme, colorScheme: colorScheme)
-        case .breakeven: return .secondary
-        }
-    }
-
     #if canImport(UIKit)
     @MainActor private static let selectionGenerator = UISelectionFeedbackGenerator()
     @MainActor private static let lightImpactGenerator = UIImpactFeedbackGenerator(style: .light)

@@ -20,9 +20,7 @@ struct BalancePreviewSheet: View {
             }
             .background(AppTheme.groupedBackground)
             .navigationTitle("分差配平确认")
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("取消") {

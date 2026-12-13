@@ -63,12 +63,6 @@ enum AppFormatters {
         String(format: "%.1f%%", ratio * 100)
     }
 
-    nonisolated static func signedPercentage(_ ratio: Double) -> String {
-        if abs(ratio) < 0.0001 { return "0.0%" }
-        let sign = ratio > 0 ? "+" : "-"
-        return String(format: "%@%.1f%%", sign, abs(ratio) * 100)
-    }
-
     static func hours(_ value: Double) -> String {
         if abs(value.rounded() - value) < 0.001 {
             return "\(Int(value.rounded()))h"

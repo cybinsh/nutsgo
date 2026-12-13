@@ -1,7 +1,5 @@
 import SwiftUI
-#if canImport(UIKit)
 import UIKit
-#endif
 
 // MARK: - Protected Tab Lock Screen
 
@@ -247,9 +245,7 @@ struct PasscodeSetupSheet: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(AppTheme.groupedBackground)
             .navigationTitle(mode.navigationTitle)
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("取消") { dismiss() }
@@ -449,8 +445,6 @@ private struct ShakeEffect: GeometryEffect {
 }
 
 private func triggerErrorHaptic() {
-    #if canImport(UIKit)
     let generator = UINotificationFeedbackGenerator()
     generator.notificationOccurred(.error)
-    #endif
 }

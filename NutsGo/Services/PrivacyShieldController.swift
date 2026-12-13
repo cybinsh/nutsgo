@@ -1,4 +1,3 @@
-#if canImport(UIKit)
 import UIKit
 
 /// Covers all windows (including presented `.sheet`, `.fullScreenCover`, and `.alert` modals)
@@ -191,4 +190,3 @@ final class PrivacyShieldController {
         return controller
     }
 }
-#endif

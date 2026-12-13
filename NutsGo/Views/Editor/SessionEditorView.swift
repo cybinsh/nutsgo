@@ -79,9 +79,7 @@ struct SessionEditorView: View {
                 }
             }
             .navigationTitle(isEditing ? "编辑战绩" : "新增战绩")
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("取消") {
@@ -165,9 +163,7 @@ struct SessionEditorView: View {
             .font(.system(.title3, design: .rounded, weight: .bold))
             .monospacedDigit()
             .multilineTextAlignment(.trailing)
-            #if os(iOS)
             .keyboardType(.decimalPad)
-            #endif
         }
         .padding(.vertical, 4)
     }
@@ -259,9 +255,7 @@ struct SessionEditorView: View {
                         TextField("如：3.5", text: $customDurationText)
                             .font(.system(.subheadline, design: .rounded, weight: .semibold))
                             .monospacedDigit()
-                            #if os(iOS)
                             .keyboardType(.decimalPad)
-                            #endif
                             .focused($isCustomDurationFocused)
                             .submitLabel(.done)
                             .onChange(of: customDurationText) { _, newValue in

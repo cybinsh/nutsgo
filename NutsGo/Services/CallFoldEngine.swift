@@ -18,13 +18,6 @@ nonisolated enum CallFoldDecision: String, Equatable, Sendable {
         }
     }
 
-    var shortBadge: String {
-        switch self {
-        case .call: return "C"
-        case .fold: return "F"
-        }
-    }
-
     var tagline: String {
         switch self {
         case .call: return "果断跟进，相信概率"

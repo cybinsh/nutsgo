@@ -1,8 +1,6 @@
 import SwiftUI
 import SwiftData
-#if os(iOS)
 import UIKit
-#endif
 
 enum RecordsRoute: Hashable {
     case session(UUID)
@@ -30,14 +28,11 @@ struct RecordsHubView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(AppLockManager.self) private var appLock
 
-    @State private var historySortOption: HistorySortOption = .dateDescending
     @State private var isEditing: Bool = false
     @State private var selectedSessionIDs: Set<UUID> = []
     @State private var selectedSettlementIDs: Set<UUID> = []
     @State private var showBatchDeleteConfirm: Bool = false
-    #if os(iOS)
     @State private var backgroundDragOffset: CGFloat = 0
-    #endif
 
     private var visibleSettlements: [GameSettlement] {
         guard let draftID = draftSettlementID else { return settlements }
@@ -155,7 +150,6 @@ struct RecordsHubView: View {
                         }
                 )
 
-                #if os(iOS)
                 GeometryReader { proxy in
                     let pageWidth = max(proxy.size.width, 1)
                     let baseOffset: CGFloat = segment == .personal ? 0 : -pageWidth
@@ -164,12 +158,9 @@ struct RecordsHubView: View {
                         HistoryView(
                             sessions: sessions,
                             onAddTap: onAddSessionTap,
-                            onEditSession: onEditSession,
                             onSelectSession: { session in
                                 navigationPath.append(.session(session.id))
                             },
-                            sortOption: $historySortOption,
-                            embeddedInHub: true,
                             isEditing: isEditing,
                             selectedSessionIDs: $selectedSessionIDs
                         )
@@ -219,41 +210,6 @@ struct RecordsHubView: View {
                 }
                 .clipped()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                #else
-                ZStack {
-                    HistoryView(
-                        sessions: sessions,
-                        onAddTap: onAddSessionTap,
-                        onEditSession: onEditSession,
-                        onSelectSession: { session in
-                            navigationPath.append(.session(session.id))
-                        },
-                        sortOption: $historySortOption,
-                        embeddedInHub: true,
-                        isEditing: isEditing,
-                        selectedSessionIDs: $selectedSessionIDs
-                    )
-                    .opacity(segment == .personal ? 1 : 0)
-                    .allowsHitTesting(segment == .personal)
-                    .accessibilityHidden(segment != .personal)
-
-                    SettlementListContentView(
-                        settlements: visibleSettlements,
-                        onSelectSettlement: { settlement in
-                            navigationPath.append(.settlement(settlement.id))
-                        },
-                        onRequestNewSettlement: onRequestNewSettlement,
-                        onDuplicateSettlement: duplicateSettlement,
-                        onDeleteSettlement: deleteSettlement,
-                        isEditing: isEditing,
-                        selectedSettlementIDs: $selectedSettlementIDs
-                    )
-                    .opacity(segment == .settlement ? 1 : 0)
-                    .allowsHitTesting(segment == .settlement)
-                    .accessibilityHidden(segment != .settlement)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                #endif
             }
             .background(AppTheme.groupedBackground)
             .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -333,9 +289,6 @@ struct RecordsHubView: View {
                                 if draftSettlementID == settlement.id {
                                     draftSettlementID = nil
                                 }
-                            },
-                            onDeleteSettlement: { settlement in
-                                deleteSettlement(settlement)
                             }
                         )
                     } else {
@@ -349,11 +302,9 @@ struct RecordsHubView: View {
                 }
             }
             .onChange(of: navigationPath) { oldPath, newPath in
-                #if os(iOS)
                 if backgroundDragOffset != 0 {
                     backgroundDragOffset = 0
                 }
-                #endif
                 if !newPath.isEmpty && isEditing {
                     exitEditMode()
                 }
@@ -450,11 +401,7 @@ struct RecordsHubView: View {
                 .strokeBorder(Color.primary.opacity(0.08), lineWidth: 0.75)
         )
         .padding(.horizontal, 16)
-        #if os(iOS)
         .padding(.bottom, 16)
-        #else
-        .padding(.bottom, 12)
-        #endif
     }
 
     private func toggleSelectAll() {
@@ -561,7 +508,6 @@ struct RecordsHubView: View {
     }
 }
 
-#if os(iOS)
 /// Installs a horizontal pan gesture recognizer that ONLY triggers when the touch
 /// starts on the background (outside any `UICollectionViewCell` / `UITableViewCell`),
 /// leaving swipes that start on list cells 100% free for native `.swipeActions`.
@@ -733,4 +679,3 @@ private struct BackgroundSegmentSwipeInstaller: UIViewRepresentable {
         }
     }
 }
-#endif

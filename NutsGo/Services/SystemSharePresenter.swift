@@ -1,4 +1,3 @@
-#if canImport(UIKit)
 import UIKit
 import LinkPresentation
 
@@ -117,4 +116,3 @@ nonisolated final class ShareImageActivityItemSource: NSObject, UIActivityItemSo
         }
     }
 }
-#endif

@@ -1,10 +1,6 @@
 import SwiftUI
-#if canImport(AudioToolbox)
 import AudioToolbox
-#endif
-#if canImport(UIKit)
 import UIKit
-#endif
 
 struct CountdownTimerView: View {
     @Environment(\.colorScheme) private var colorScheme
@@ -53,12 +49,10 @@ struct CountdownTimerView: View {
         }
         .background(AppTheme.groupedBackground)
         .navigationTitle("倒计时")
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        #endif
         .toolbar {
-            ToolbarItem(placement: toolbarTrailingPlacement) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     AppTheme.hapticSelection()
                     soundEnabled.toggle()
@@ -73,14 +67,6 @@ struct CountdownTimerView: View {
             stopTickLoop()
             setScreenAwake(false)
         }
-    }
-
-    private var toolbarTrailingPlacement: ToolbarItemPlacement {
-        #if os(iOS)
-        .topBarTrailing
-        #else
-        .automatic
-        #endif
     }
 
     // MARK: - Mode Picker
@@ -490,27 +476,19 @@ struct CountdownTimerView: View {
     }
 
     private func setScreenAwake(_ awake: Bool) {
-        #if canImport(UIKit)
         UIApplication.shared.isIdleTimerDisabled = awake
-        #endif
     }
 
     private func playTickSound() {
         guard soundEnabled else { return }
-        #if canImport(AudioToolbox)
         AudioServicesPlaySystemSound(1104)
-        #endif
     }
 
     private func triggerExpiredFeedback() {
-        #if canImport(UIKit)
         let generator = UINotificationFeedbackGenerator()
         generator.notificationOccurred(.warning)
-        #endif
         guard soundEnabled else { return }
-        #if canImport(AudioToolbox)
         AudioServicesPlaySystemSound(1005)
-        #endif
     }
 }
 

@@ -1,9 +1,7 @@
 import Foundation
 import Observation
 import SwiftUI
-#if canImport(UIKit)
 import UIKit
-#endif
 
 enum AppAppearanceMode: String, CaseIterable, Identifiable, Codable, Sendable {
     case system
@@ -11,14 +9,6 @@ enum AppAppearanceMode: String, CaseIterable, Identifiable, Codable, Sendable {
     case dark
 
     var id: String { rawValue }
-
-    var title: String {
-        switch self {
-        case .system: return "跟随系统"
-        case .light: return "浅色"
-        case .dark: return "深色"
-        }
-    }
 
     var shortTitle: String {
         switch self {
@@ -36,7 +26,6 @@ enum AppAppearanceMode: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    #if canImport(UIKit)
     var userInterfaceStyle: UIUserInterfaceStyle {
         switch self {
         case .system: return .unspecified
@@ -44,7 +33,6 @@ enum AppAppearanceMode: String, CaseIterable, Identifiable, Codable, Sendable {
         case .dark: return .dark
         }
     }
-    #endif
 }
 
 @Observable
@@ -111,7 +99,6 @@ final class AppPreferences {
 
     @MainActor
     func applyWindowAppearance() {
-        #if canImport(UIKit)
         let style = appearanceMode.userInterfaceStyle
         for scene in UIApplication.shared.connectedScenes {
             guard let windowScene = scene as? UIWindowScene else { continue }
@@ -119,6 +106,5 @@ final class AppPreferences {
                 window.overrideUserInterfaceStyle = style
             }
         }
-        #endif
     }
 }

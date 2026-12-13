@@ -104,9 +104,7 @@ struct LocalProfileEditorView: View {
             }
         }
         .navigationTitle("个人档案")
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        #endif
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("保存") {

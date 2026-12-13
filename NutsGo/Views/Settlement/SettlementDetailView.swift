@@ -1,12 +1,7 @@
 import SwiftUI
 import SwiftData
-#if canImport(UIKit)
 import UIKit
 import Photos
-#elseif canImport(AppKit)
-import AppKit
-import UniformTypeIdentifiers
-#endif
 
 private enum InlinePlayerField: Hashable {
     case name(UUID)
@@ -17,11 +12,7 @@ private enum InlinePlayerField: Hashable {
 private struct ShareImagePayload: Identifiable {
     let id = UUID()
     let title: String
-    #if canImport(UIKit)
     let image: UIImage
-    #elseif canImport(AppKit)
-    let image: NSImage
-    #endif
 }
 
 struct SettlementDetailView: View {
@@ -33,7 +24,6 @@ struct SettlementDetailView: View {
     let otherHistoricalPlayerCandidates: [SelectablePlayerCandidate]
     let onSaveAndPersist: (GameSettlement) -> Void
     let onMarkEdited: (GameSettlement) -> Void
-    let onDeleteSettlement: (GameSettlement) -> Void
 
     @Environment(\.modelContext) private var modelContext
     @Environment(AppPreferences.self) private var preferences
@@ -98,11 +88,9 @@ struct SettlementDetailView: View {
         }
         .background(AppTheme.groupedBackground)
         .navigationTitle("对局详情")
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        #endif
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("对局详情")
@@ -111,7 +99,7 @@ struct SettlementDetailView: View {
                     .lineLimit(1)
             }
 
-            ToolbarItemGroup(placement: toolbarTrailingPlacement) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
                     Button {
                         let text = makeShareText(records: records, summary: summary, transfers: transfers)
@@ -142,7 +130,6 @@ struct SettlementDetailView: View {
                 .accessibilityLabel("导出与保存结算")
             }
 
-            #if os(iOS)
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
                 Button("完成") {
@@ -154,7 +141,6 @@ struct SettlementDetailView: View {
                 }
                 .fontWeight(.semibold)
             }
-            #endif
         }
         .sheet(isPresented: $showBalancePreview) {
             let result = SettlementEngine.proposeProportionalBalance(for: settlement.playerRecords)
@@ -207,14 +193,6 @@ struct SettlementDetailView: View {
         } message: {
             Text(savePhotoErrorMessage ?? "")
         }
-    }
-
-    private var toolbarTrailingPlacement: ToolbarItemPlacement {
-        #if os(iOS)
-        .topBarTrailing
-        #else
-        .automatic
-        #endif
     }
 
     // MARK: - Section Header Helper
@@ -511,9 +489,7 @@ struct SettlementDetailView: View {
                     TextField("例如 500", text: $customPerHandText)
                         .font(.system(.subheadline, design: .rounded, weight: .semibold))
                         .monospacedDigit()
-                        #if os(iOS)
                         .keyboardType(.decimalPad)
-                        #endif
                         .focused($focusedField, equals: .customPerHand)
                         .submitLabel(.done)
                         .onSubmit { commitCustomPerHand() }
@@ -959,7 +935,6 @@ struct SettlementDetailView: View {
         )
     }
 
-    #if canImport(UIKit)
     private func renderShareImage(
         records: [SettlementPlayerRecord],
         summary: SettlementSummary,
@@ -981,29 +956,6 @@ struct SettlementDetailView: View {
         renderer.proposedSize = ProposedViewSize(width: 390, height: nil)
         return renderer.uiImage
     }
-    #elseif canImport(AppKit)
-    private func renderShareImage(
-        records: [SettlementPlayerRecord],
-        summary: SettlementSummary,
-        transfers: [TransferInstruction]
-    ) -> NSImage? {
-        let cardView = SettlementShareCardView(
-            title: settlement.displayTitle,
-            perHandBuyIn: effectivePerHand,
-            endedDurationHours: settlement.endedAt != nil ? settlement.durationHours : nil,
-            players: records,
-            summary: summary,
-            transfers: transfers,
-            profitColorScheme: preferences.profitColorScheme
-        )
-        .environment(\.colorScheme, colorScheme)
-
-        let renderer = ImageRenderer(content: cardView)
-        renderer.scale = min(max(displayScale, 2.0), 3.0)
-        renderer.proposedSize = ProposedViewSize(width: 390, height: nil)
-        return renderer.nsImage
-    }
-    #endif
 
     private func generateShareImageAndPresent(
         records: [SettlementPlayerRecord],
@@ -1031,7 +983,6 @@ struct SettlementDetailView: View {
     ) {
         guard !isExportingShareImage else { return }
         isExportingShareImage = true
-        let suggestedName = "\(settlement.displayTitle)-结算单"
         Task { @MainActor in
             defer { isExportingShareImage = false }
             try? await Task.sleep(for: .milliseconds(140))
@@ -1040,11 +991,9 @@ struct SettlementDetailView: View {
                 return
             }
             do {
-                let saved = try await SettlementPhotoSaver.save(image: image, suggestedName: suggestedName)
-                if saved {
-                    AppTheme.hapticImpact()
-                    showActionToast("已保存图片到手机相册")
-                }
+                try await SettlementPhotoSaver.save(image: image)
+                AppTheme.hapticImpact()
+                showActionToast("已保存图片到手机相册")
             } catch {
                 savePhotoErrorMessage = error.localizedDescription
             }
@@ -1075,9 +1024,7 @@ struct SettlementDetailView: View {
 
     private func dismissAllKeyboards() {
         focusedField = nil
-        #if canImport(UIKit)
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        #endif
     }
 
     private func closeSwipedRow() {
@@ -1371,12 +1318,7 @@ struct SettlementDetailView: View {
     }
 
     private func copyToClipboard(_ text: String) {
-        #if canImport(UIKit)
         UIPasteboard.general.string = text
-        #elseif canImport(AppKit)
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-        #endif
     }
 
     private static func formatEditableNumber(_ value: Double) -> String {
@@ -1389,7 +1331,6 @@ struct SettlementDetailView: View {
 
 // MARK: - Auto-Select-All Numeric TextField
 
-#if canImport(UIKit)
 private struct SelectAllNumericTextField: UIViewRepresentable {
     let placeholder: String
     @Binding var text: String
@@ -1488,33 +1429,6 @@ private struct SelectAllNumericTextField: UIViewRepresentable {
         }
     }
 }
-#else
-private struct SelectAllNumericTextField: View {
-    let placeholder: String
-    @Binding var text: String
-    let alignment: TextAlignment
-    let fontWeight: Font.Weight
-    let onFocusChange: (Bool) -> Void
-    let onEditingEnded: () -> Void
-
-    @FocusState private var isFocused: Bool
-
-    var body: some View {
-        TextField(placeholder, text: $text)
-            .font(.system(.subheadline, design: .rounded, weight: fontWeight))
-            .monospacedDigit()
-            .multilineTextAlignment(alignment)
-            .textFieldStyle(.plain)
-            .focused($isFocused)
-            .onChange(of: isFocused) { _, focused in
-                onFocusChange(focused)
-                if !focused {
-                    onEditingEnded()
-                }
-            }
-    }
-}
-#endif
 
 // MARK: - Smooth Swipe-Left To Delete Wrapper (ScrollView-safe)
 
@@ -1804,9 +1718,7 @@ private struct InlineSettlementPlayerRow: View {
         }
     }
 
-    @ViewBuilder
     private var handsInputField: some View {
-        #if canImport(UIKit)
         SelectAllNumericTextField(
             placeholder: "0",
             text: $handsText,
@@ -1823,29 +1735,9 @@ private struct InlineSettlementPlayerRow: View {
                 handsText = Self.formatEditableHands(currentHands)
             }
         )
-        #else
-        SelectAllNumericTextField(
-            placeholder: "0",
-            text: $handsText,
-            alignment: .center,
-            fontWeight: .semibold,
-            onFocusChange: { focused in
-                isHandsFocused = focused
-                if focused {
-                    focusedField.wrappedValue = nil
-                    onAnyFieldFocused()
-                }
-            },
-            onEditingEnded: {
-                handsText = Self.formatEditableHands(currentHands)
-            }
-        )
-        #endif
     }
 
-    @ViewBuilder
     private var cashOutInputField: some View {
-        #if canImport(UIKit)
         SelectAllNumericTextField(
             placeholder: "0",
             text: $cashOutText,
@@ -1862,24 +1754,6 @@ private struct InlineSettlementPlayerRow: View {
                 cashOutText = Self.formatEditableAmount(player.cashOut)
             }
         )
-        #else
-        SelectAllNumericTextField(
-            placeholder: "0",
-            text: $cashOutText,
-            alignment: .trailing,
-            fontWeight: .medium,
-            onFocusChange: { focused in
-                isCashOutFocused = focused
-                if focused {
-                    focusedField.wrappedValue = nil
-                    onAnyFieldFocused()
-                }
-            },
-            onEditingEnded: {
-                cashOutText = Self.formatEditableAmount(player.cashOut)
-            }
-        )
-        #endif
     }
 
     private func fieldBackground(isFocused: Bool) -> some View {
@@ -2206,12 +2080,8 @@ private struct SettlementShareCardView: View {
 
 private struct SettlementShareImagePreviewSheet: View {
     let title: String
-    #if canImport(UIKit)
     let image: UIImage?
     @State private var isPresentingShare: Bool = false
-    #elseif canImport(AppKit)
-    let image: NSImage?
-    #endif
 
     @Environment(\.dismiss) private var dismiss
     @State private var didSaveToPhotos: Bool = false
@@ -2222,34 +2092,23 @@ private struct SettlementShareImagePreviewSheet: View {
             VStack(spacing: 16) {
                 if let image {
                     ScrollView {
-                        #if canImport(UIKit)
                         Image(uiImage: image)
                             .resizable()
                             .scaledToFit()
                             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
                             .padding(16)
-                        #elseif canImport(AppKit)
-                        Image(nsImage: image)
-                            .resizable()
-                            .scaledToFit()
-                            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                            .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
-                            .padding(16)
-                        #endif
                     }
 
                     HStack(spacing: 12) {
                         Button {
                             Task {
                                 do {
-                                    let saved = try await SettlementPhotoSaver.save(image: image, suggestedName: "\(title)-结算单")
-                                    if saved {
-                                        AppTheme.hapticImpact()
-                                        didSaveToPhotos = true
-                                        try? await Task.sleep(for: .seconds(2))
-                                        didSaveToPhotos = false
-                                    }
+                                    try await SettlementPhotoSaver.save(image: image)
+                                    AppTheme.hapticImpact()
+                                    didSaveToPhotos = true
+                                    try? await Task.sleep(for: .seconds(2))
+                                    didSaveToPhotos = false
                                 } catch {
                                     saveErrorMessage = error.localizedDescription
                                 }
@@ -2265,7 +2124,6 @@ private struct SettlementShareImagePreviewSheet: View {
                         }
                         .buttonStyle(.bordered)
 
-                        #if canImport(UIKit)
                         Button {
                             guard !isPresentingShare else { return }
                             isPresentingShare = true
@@ -2285,18 +2143,6 @@ private struct SettlementShareImagePreviewSheet: View {
                         }
                         .buttonStyle(.borderedProminent)
                         .disabled(isPresentingShare)
-                        #elseif canImport(AppKit)
-                        ShareLink(
-                            item: Image(nsImage: image),
-                            preview: SharePreview("\(title) 结算单", image: Image(nsImage: image))
-                        ) {
-                            Label("分享图片", systemImage: "square.and.arrow.up")
-                                .font(.subheadline.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                        }
-                        .buttonStyle(.borderedProminent)
-                        #endif
                     }
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
@@ -2306,9 +2152,7 @@ private struct SettlementShareImagePreviewSheet: View {
             }
             .background(AppTheme.groupedBackground)
             .navigationTitle("结算图预览")
-            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("关闭") { dismiss() }
@@ -2346,8 +2190,7 @@ private enum SettlementPhotoSaver {
         }
     }
 
-    #if canImport(UIKit)
-    static func save(image: UIImage, suggestedName: String) async throws -> Bool {
+    static func save(image: UIImage) async throws {
         let status = await PHPhotoLibrary.requestAuthorization(for: .addOnly)
         guard status == .authorized || status == .limited else {
             throw SaveError.permissionDenied
@@ -2364,25 +2207,5 @@ private enum SettlementPhotoSaver {
             let request = PHAssetCreationRequest.forAsset()
             request.addResource(with: .photo, data: pngData, options: nil)
         }
-        return true
     }
-    #elseif canImport(AppKit)
-    @MainActor
-    static func save(image: NSImage, suggestedName: String) async throws -> Bool {
-        guard let tiffData = image.tiffRepresentation,
-              let bitmap = NSBitmapImageRep(data: tiffData),
-              let pngData = bitmap.representation(using: .png, properties: [:]) else {
-            throw SaveError.encodingFailed
-        }
-        let panel = NSSavePanel()
-        panel.allowedContentTypes = [.png]
-        let safeName = suggestedName.replacingOccurrences(of: "/", with: "-")
-        panel.nameFieldStringValue = "\(safeName).png"
-        guard panel.runModal() == .OK, let dest = panel.url else {
-            return false
-        }
-        try pngData.write(to: dest, options: .atomic)
-        return true
-    }
-    #endif
 }

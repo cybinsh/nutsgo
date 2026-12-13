@@ -20,13 +20,6 @@ enum ProfitColorScheme: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    var title: String {
-        switch self {
-        case .redUpGreenDown: return "红正绿负（国内习惯）"
-        case .greenUpRedDown: return "绿正红负（国际习惯）"
-        }
-    }
-
     var shortTitle: String {
         switch self {
         case .redUpGreenDown: return "红正绿负"
@@ -50,32 +43,6 @@ enum OverviewChartWindow: String, CaseIterable, Identifiable, Sendable {
     case last10Sessions = "近10场"
 
     var id: String { rawValue }
-}
-
-enum HistorySortOption: String, CaseIterable, Identifiable, Sendable {
-    case dateDescending = "日期最新"
-    case profitDescending = "得分最高"
-    case profitAscending = "失分最多"
-
-    var id: String { rawValue }
-}
-
-enum OutcomeFilter: String, CaseIterable, Identifiable, Sendable {
-    case all = "全部"
-    case win = "胜场"
-    case loss = "负场"
-    case breakeven = "平局"
-
-    var id: String { rawValue }
-
-    func matches(_ outcome: SessionOutcome) -> Bool {
-        switch self {
-        case .all: return true
-        case .win: return outcome == .win
-        case .loss: return outcome == .loss
-        case .breakeven: return outcome == .breakeven
-        }
-    }
 }
 
 struct SessionRecord: Identifiable, Hashable, Sendable {

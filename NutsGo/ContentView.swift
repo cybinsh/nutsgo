@@ -98,11 +98,7 @@ struct ContentView: View {
 
                 Color.clear
                     .tabItem {
-                        #if os(iOS)
                         Text("")
-                        #else
-                        Label("新建对局", systemImage: "plus.circle.fill")
-                        #endif
                     }
                     .tag(AppTab.createSettlement)
 
@@ -134,13 +130,11 @@ struct ContentView: View {
             }
             .id(isProtectedContentLocked)
 
-            #if os(iOS)
             VStack {
                 Spacer()
                 centerCreateButton
             }
             .ignoresSafeArea(.keyboard, edges: .bottom)
-            #endif
         }
         .onAppear {
             if selectedTab != .createSettlement {
@@ -249,7 +243,6 @@ struct ContentView: View {
         updateProtectedTabState()
     }
 
-    #if os(iOS)
     private var centerCreateButton: some View {
         Button {
             AppTheme.hapticImpact()
@@ -270,7 +263,6 @@ struct ContentView: View {
         .accessibilityLabel("新建多人对局")
         .padding(.bottom, 6)
     }
-    #endif
 }
 
 #Preview {

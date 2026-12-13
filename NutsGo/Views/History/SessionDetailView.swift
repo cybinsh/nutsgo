@@ -66,11 +66,9 @@ struct SessionDetailView: View {
         }
         .background(AppTheme.groupedBackground)
         .navigationTitle("战绩详情")
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
-        #endif
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text("战绩详情")
@@ -78,21 +76,13 @@ struct SessionDetailView: View {
                     .foregroundStyle(.primary)
             }
 
-            ToolbarItem(placement: toolbarTrailingPlacement) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Button("编辑") {
                     AppTheme.hapticImpact()
                     onEdit()
                 }
             }
         }
-    }
-
-    private var toolbarTrailingPlacement: ToolbarItemPlacement {
-        #if os(iOS)
-        .topBarTrailing
-        #else
-        .automatic
-        #endif
     }
 
     private var headerCard: some View {

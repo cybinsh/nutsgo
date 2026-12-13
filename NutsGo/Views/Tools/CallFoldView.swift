@@ -48,10 +48,8 @@ struct CallFoldView: View {
         }
         .background(AppTheme.groupedBackground)
         .navigationTitle("Call / Fold")
-        #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
-        #endif
         .onDisappear {
             spinTask?.cancel()
         }
