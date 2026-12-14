@@ -91,14 +91,16 @@ struct NutsGoApp: App {
                     selectedTab: $selectedTab,
                     pendingCreateGameAfterUnlock: $pendingCreateGameAfterUnlock
                 )
-                .id(appLock.isDecoyMode)
+                .id("\(appLock.isDecoyMode)-\(preferences.language.rawValue)")
                 .environment(preferences)
                 .environment(appLock)
                 .environment(tipJar)
+                .environment(\.locale, preferences.resolvedLocale)
                 .modelContainer(containerStore.container(isDecoyMode: appLock.isDecoyMode))
 
                 if shouldShowPrivacyShield {
                     PrivacyShieldView()
+                        .environment(\.locale, preferences.resolvedLocale)
                 }
             }
             .preferredColorScheme(preferences.appearanceMode.preferredColorScheme)

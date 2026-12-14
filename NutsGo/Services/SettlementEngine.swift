@@ -203,23 +203,38 @@ enum SettlementEngine {
         appName: String = (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "NutsGo"
     ) -> String {
         var lines: [String] = []
-        let loc = location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "对局记录" : location
-        lines.append("📋 \(AppFormatters.fullDate(date)) \(loc) 对局结算单")
-        lines.append("总买入：\(AppFormatters.plainCurrency(summary.totalBuyIn)) ｜ 总带出：\(AppFormatters.plainCurrency(summary.totalCashOut))")
+        let loc = location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? L10n.tr("settlement.share.default_location", fallback: "对局记录")
+            : location
+        lines.append(L10n.fmt("settlement.share.header", fallback: "📋 %@ %@ 对局结算单", AppFormatters.fullDate(date), loc))
+        lines.append(L10n.fmt(
+            "settlement.share.totals",
+            fallback: "总买入：%@ ｜ 总带出：%@",
+            AppFormatters.plainCurrency(summary.totalBuyIn),
+            AppFormatters.plainCurrency(summary.totalCashOut)
+        ))
 
         if summary.hasAdjustments {
             switch summary.discrepancyState {
             case .shortage(let amount):
-                lines.append("配平说明：分差缺口 \(AppFormatters.plainCurrency(amount))，已由正收益玩家按比例分摊")
+                lines.append(L10n.fmt(
+                    "settlement.share.note_shortage",
+                    fallback: "配平说明：分差缺口 %@，已由正收益玩家按比例分摊",
+                    AppFormatters.plainCurrency(amount)
+                ))
             case .surplus(let amount):
-                lines.append("配平说明：分差盈余 \(AppFormatters.plainCurrency(amount))，已按比例分给负收益玩家")
+                lines.append(L10n.fmt(
+                    "settlement.share.note_surplus",
+                    fallback: "配平说明：分差盈余 %@，已按比例分给负收益玩家",
+                    AppFormatters.plainCurrency(amount)
+                ))
             case .balanced:
                 break
             }
         }
 
         lines.append("")
-        lines.append("【全员战绩】")
+        lines.append(L10n.tr("settlement.share.players_section", fallback: "【全员战绩】"))
         let sorted = players.sorted { $0.finalNet > $1.finalNet }
         for player in sorted {
             let netText = AppFormatters.signedCurrency(player.finalNet)
@@ -227,23 +242,39 @@ enum SettlementEngine {
             let outText = AppFormatters.plainCurrency(player.cashOut)
             if player.hasAdjustment {
                 let adjText = AppFormatters.signedCurrency(player.adjustment)
-                lines.append("• \(player.name)：\(netText)（买\(buyText) / 带\(outText)，配平\(adjText)）")
+                lines.append(L10n.fmt(
+                    "settlement.share.player_line_adj",
+                    fallback: "• %@：%@（买%@ / 带%@，配平%@）",
+                    player.name, netText, buyText, outText, adjText
+                ))
             } else {
-                lines.append("• \(player.name)：\(netText)（买\(buyText) / 带\(outText)）")
+                lines.append(L10n.fmt(
+                    "settlement.share.player_line",
+                    fallback: "• %@：%@（买%@ / 带%@）",
+                    player.name, netText, buyText, outText
+                ))
             }
         }
 
         if !transfers.isEmpty {
             lines.append("")
-            lines.append("【最简结算方案】")
+            lines.append(L10n.tr("settlement.share.transfers_section", fallback: "【最简结算方案】"))
             for t in transfers {
-                lines.append("• \(t.fromName) → \(t.toName)：\(AppFormatters.plainCurrency(t.amount))")
+                lines.append(L10n.fmt(
+                    "settlement.share.transfer_line",
+                    fallback: "• %@ → %@：%@",
+                    t.fromName, t.toName, AppFormatters.plainCurrency(t.amount)
+                ))
             }
         }
 
         lines.append("")
         lines.append("——")
-        lines.append("由「\(appName)」生成 · App Store 搜索「\(appName)」即可下载")
+        lines.append(L10n.fmt(
+            "settlement.share.footer",
+            fallback: "由「%@」生成 · App Store 搜索「%@」即可下载",
+            appName, appName
+        ))
 
         return lines.joined(separator: "\n")
     }

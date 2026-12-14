@@ -70,7 +70,7 @@ struct SessionEditorView: View {
                         } label: {
                             HStack {
                                 Spacer()
-                                Label("删除此条战绩", systemImage: "trash")
+                                Label(L10n.tr("editor.delete_session", fallback: "删除此条战绩"), systemImage: "trash")
                                     .font(.body.weight(.medium))
                                 Spacer()
                             }
@@ -78,17 +78,19 @@ struct SessionEditorView: View {
                     }
                 }
             }
-            .navigationTitle(isEditing ? "编辑战绩" : "新增战绩")
+            .navigationTitle(isEditing
+                             ? L10n.tr("editor.nav_edit", fallback: "编辑战绩")
+                             : L10n.tr("editor.nav_add", fallback: "新增战绩"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(L10n.tr("common.cancel", fallback: "取消")) {
                         dismiss()
                     }
                 }
 
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button(L10n.tr("common.save", fallback: "保存")) {
                         saveSession()
                     }
                     .fontWeight(.semibold)
@@ -100,17 +102,17 @@ struct SessionEditorView: View {
                 didInitialize = true
                 configureInitialValues()
             }
-            .alert("确认删除这条战绩？", isPresented: $showDeleteConfirmation) {
-                Button("删除", role: .destructive) {
+            .alert(L10n.tr("history.delete.title", fallback: "确认删除这条战绩？"), isPresented: $showDeleteConfirmation) {
+                Button(L10n.tr("common.delete", fallback: "删除"), role: .destructive) {
                     if let session = existingSession {
                         modelContext.delete(session)
                         try? modelContext.save()
                     }
                     dismiss()
                 }
-                Button("取消", role: .cancel) {}
+                Button(L10n.tr("common.cancel", fallback: "取消"), role: .cancel) {}
             } message: {
-                Text("删除后将自动重新计算所有累计曲线与统计数据，且无法撤销。")
+                Text(L10n.tr("editor.delete_confirm_msg", fallback: "删除后将自动重新计算所有累计曲线与统计数据，且无法撤销。"))
             }
         }
     }
@@ -123,7 +125,7 @@ struct SessionEditorView: View {
                 livePreviewRow(net: net, hourly: computedHourlyRate)
             }
         } header: {
-            Text("本场积分变动")
+            Text(L10n.tr("editor.section.net", fallback: "本场积分变动"))
         }
     }
 
@@ -140,7 +142,9 @@ struct SessionEditorView: View {
                 HStack(spacing: 4) {
                     Image(systemName: isProfitSign ? "plus" : "minus")
                         .font(.subheadline.weight(.bold))
-                    Text(isProfitSign ? "正收益" : "负收益")
+                    Text(isProfitSign
+                         ? L10n.tr("editor.sign_positive", fallback: "正收益")
+                         : L10n.tr("editor.sign_negative", fallback: "负收益"))
                         .font(.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(.white)
@@ -156,7 +160,7 @@ struct SessionEditorView: View {
             TextField(
                 "",
                 text: $directAmountText,
-                prompt: Text("输入净分变动（0 代表平局）")
+                prompt: Text(L10n.tr("editor.net_placeholder", fallback: "输入净分变动（0 代表平局）"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             )
@@ -177,11 +181,11 @@ struct SessionEditorView: View {
 
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("本场净分")
+                Text(L10n.tr("editor.session_net", fallback: "本场净分"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if let hourly {
-                    Text("预计时均 \(AppFormatters.signedHourly(hourly))")
+                    Text(L10n.fmt("editor.est_hourly", fallback: "预计时均 %@", AppFormatters.signedHourly(hourly)))
                         .font(.caption2)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
@@ -199,14 +203,14 @@ struct SessionEditorView: View {
     }
 
     private var sessionInfoSection: some View {
-        Section("对局信息") {
+        Section(L10n.tr("editor.section.info", fallback: "对局信息")) {
             SlashDatePicker(selection: $date)
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("时长（小时）")
+                    Text(L10n.tr("editor.duration_hours", fallback: "时长（小时）"))
                     Spacer()
-                    Text(parsedDuration.map { AppFormatters.hours($0) } ?? "未设置")
+                    Text(parsedDuration.map { AppFormatters.hours($0) } ?? L10n.tr("common.not_set", fallback: "未设置"))
                         .font(.system(.subheadline, design: .rounded, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(parsedDuration != nil ? .primary : .secondary)
@@ -230,7 +234,7 @@ struct SessionEditorView: View {
 
                         presetPill(
                             title: isCustomDurationSelected,
-                            activeLabel: parsedDuration.map { "自定义 \(AppFormatters.hours($0))" } ?? "自定义",
+                            activeLabel: parsedDuration.map { L10n.fmt("common.custom_value", fallback: "自定义 %@", AppFormatters.hours($0)) } ?? L10n.tr("common.custom", fallback: "自定义"),
                             isSelected: isCustomDurationSelected || showCustomDurationEditor
                         ) {
                             withAnimation(.snappy(duration: 0.2)) {
@@ -248,11 +252,11 @@ struct SessionEditorView: View {
 
                 if showCustomDurationEditor {
                     HStack(spacing: 8) {
-                        Text("自定义")
+                        Text(L10n.tr("common.custom", fallback: "自定义"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
 
-                        TextField("如：3.5", text: $customDurationText)
+                        TextField(L10n.tr("editor.duration_placeholder", fallback: "如：3.5"), text: $customDurationText)
                             .font(.system(.subheadline, design: .rounded, weight: .semibold))
                             .monospacedDigit()
                             .keyboardType(.decimalPad)
@@ -277,11 +281,11 @@ struct SessionEditorView: View {
                                     )
                             )
 
-                        Text("小时")
+                        Text(L10n.tr("common.hours_unit", fallback: "小时"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
 
-                        Button("确定") {
+                        Button(L10n.tr("common.confirm", fallback: "确定")) {
                             commitCustomDuration()
                         }
                         .font(.caption.weight(.semibold))
@@ -301,9 +305,9 @@ struct SessionEditorView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("地点")
+                    Text(L10n.tr("common.location", fallback: "地点"))
                     Spacer()
-                    TextField("如：活动室、朋友家", text: $location)
+                    TextField(L10n.tr("editor.location_placeholder", fallback: "如：活动室、朋友家"), text: $location)
                         .multilineTextAlignment(.trailing)
                 }
 
@@ -327,8 +331,8 @@ struct SessionEditorView: View {
     }
 
     private var notesSection: some View {
-        Section("备注（选填）") {
-            TextField("记录关键节点、决策复盘或心得笔记…", text: $notes, axis: .vertical)
+        Section(L10n.tr("editor.section.notes", fallback: "备注（选填）")) {
+            TextField(L10n.tr("editor.notes_placeholder", fallback: "记录关键节点、决策复盘或心得笔记…"), text: $notes, axis: .vertical)
                 .lineLimit(3...6)
         }
     }
@@ -353,7 +357,7 @@ struct SessionEditorView: View {
 
     private func presetPill(title isCustomActive: Bool, activeLabel: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         presetPill(
-            title: isCustomActive ? activeLabel : "自定义",
+            title: isCustomActive ? activeLabel : L10n.tr("common.custom", fallback: "自定义"),
             isSelected: isSelected,
             action: action
         )
@@ -392,7 +396,7 @@ struct SessionEditorView: View {
         guard let netProfit = computedNetProfit, let durationHours = parsedDuration else { return }
 
         let cleanedLocation = location.trimmingCharacters(in: .whitespacesAndNewlines)
-        let finalLocation = cleanedLocation.isEmpty ? "其他" : cleanedLocation
+        let finalLocation = cleanedLocation.isEmpty ? L10n.tr("common.other", fallback: "其他") : cleanedLocation
         let cleanedNotes = notes.trimmingCharacters(in: .whitespacesAndNewlines)
 
         if let session = existingSession {

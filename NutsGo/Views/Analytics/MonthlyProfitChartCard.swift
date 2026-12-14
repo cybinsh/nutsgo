@@ -22,11 +22,11 @@ struct MonthlyProfitChartCard: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text("月度积分对比")
+                    Text(L10n.tr("chart.monthly.title", fallback: "月度积分对比"))
                         .font(.headline)
                     Spacer()
                     if selectedSummary == nil {
-                        Text("按住柱条查看详情")
+                        Text(L10n.tr("chart.monthly.hold_hint", fallback: "按住柱条查看详情"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                     }
@@ -41,7 +41,7 @@ struct MonthlyProfitChartCard: View {
                     HStack(spacing: 10) {
                         Text(AppFormatters.monthTitle(item.monthKey))
                             .font(.caption.weight(.semibold))
-                        Text("\(item.sessionCount)场 · 胜率\(AppFormatters.winRate(item.winRate))")
+                        Text(L10n.fmt("chart.monthly.selected_meta", fallback: "%lld场 · 胜率%@", item.sessionCount, AppFormatters.winRate(item.winRate)))
                             .font(.caption)
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
@@ -65,13 +65,13 @@ struct MonthlyProfitChartCard: View {
             }
 
             if chronologicalSummaries.isEmpty {
-                Text("暂无月度数据")
+                Text(L10n.tr("chart.monthly.empty", fallback: "暂无月度数据"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 160)
             } else {
                 Chart {
-                    RuleMark(y: .value("零轴", 0))
+                    RuleMark(y: .value(L10n.tr("chart.axis.zero", fallback: "零轴"), 0))
                         .foregroundStyle(Color.secondary.opacity(0.35))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
 
@@ -84,8 +84,8 @@ struct MonthlyProfitChartCard: View {
                         let isDimmed = selectedMonthKey != nil && selectedMonthKey != item.monthKey
 
                         BarMark(
-                            x: .value("月份", item.monthKey),
-                            y: .value("月度积分", item.totalProfit)
+                            x: .value(L10n.tr("table.monthly.col_month", fallback: "月份"), item.monthKey),
+                            y: .value(L10n.tr("chart.axis.monthly_points", fallback: "月度积分"), item.totalProfit)
                         )
                         .foregroundStyle(barColor.opacity(isDimmed ? 0.35 : 0.92))
                         .cornerRadius(6)

@@ -39,7 +39,7 @@ struct CumulativeProfitChartCard: View {
             headerView
 
             if points.isEmpty {
-                Text("当前时间段暂无战绩记录")
+                Text(L10n.tr("chart.cum.empty", fallback: "当前时间段暂无战绩记录"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, minHeight: 170)
@@ -67,7 +67,7 @@ struct CumulativeProfitChartCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("累计净分走势")
+                    Text(L10n.tr("chart.cum.title", fallback: "累计净分走势"))
                         .font(.headline)
 
                     if let point = selectedPoint {
@@ -79,7 +79,7 @@ struct CumulativeProfitChartCard: View {
                         }
                     } else {
                         HStack(spacing: 6) {
-                            Text("\(selectedWindow.rawValue) \(points.count) 场")
+                            Text(L10n.fmt("chart.cum.window_count", fallback: "%@ %lld 场", selectedWindow.title, points.count))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                             Text(AppFormatters.signedCurrency(windowTotalProfit))
@@ -96,9 +96,9 @@ struct CumulativeProfitChartCard: View {
 
                 Spacer(minLength: 8)
 
-                Picker("走势窗口", selection: $selectedWindow) {
+                Picker(L10n.tr("chart.cum.window_picker", fallback: "走势窗口"), selection: $selectedWindow) {
                     ForEach(OverviewChartWindow.allCases) { window in
-                        Text(window.rawValue).tag(window)
+                        Text(window.title).tag(window)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -108,7 +108,7 @@ struct CumulativeProfitChartCard: View {
             if let point = selectedPoint {
                 HStack(spacing: 12) {
                     Label {
-                        Text("单场 \(AppFormatters.signedCurrency(point.session.netProfit))")
+                        Text(L10n.fmt("chart.cum.single_val", fallback: "单场 %@", AppFormatters.signedCurrency(point.session.netProfit)))
                             .font(.system(.caption, design: .rounded, weight: .semibold))
                             .monospacedDigit()
                             .foregroundStyle(AppTheme.profitColor(
@@ -126,7 +126,7 @@ struct CumulativeProfitChartCard: View {
                             ))
                     }
 
-                    Text("累计 \(AppFormatters.signedCurrency(point.cumulativeProfit))")
+                    Text(L10n.fmt("chart.cum.total_val", fallback: "累计 %@", AppFormatters.signedCurrency(point.cumulativeProfit)))
                         .font(.system(.caption, design: .rounded, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(AppTheme.profitColor(
@@ -137,7 +137,7 @@ struct CumulativeProfitChartCard: View {
 
                     Spacer()
 
-                    Text("第 \(point.index) 场")
+                    Text(L10n.fmt("common.session_ordinal", fallback: "第 %lld 场", point.index))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
@@ -152,16 +152,21 @@ struct CumulativeProfitChartCard: View {
     }
 
     private var chartView: some View {
-        Chart {
-            RuleMark(y: .value("零轴", 0))
+        let axisZero = L10n.tr("chart.axis.zero", fallback: "零轴")
+        let axisSession = L10n.tr("table.monthly.col_sessions", fallback: "场次")
+        let axisBaseline = L10n.tr("chart.axis.baseline", fallback: "基准")
+        let axisCum = L10n.tr("chart.axis.cum_points", fallback: "累计积分")
+        let axisSelected = L10n.tr("chart.axis.selected", fallback: "选中场次")
+        return Chart {
+            RuleMark(y: .value(axisZero, 0))
                 .foregroundStyle(Color.secondary.opacity(0.35))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
 
             ForEach(points) { point in
                 AreaMark(
-                    x: .value("场次", point.index),
-                    yStart: .value("基准", 0),
-                    yEnd: .value("累计积分", point.cumulativeProfit)
+                    x: .value(axisSession, point.index),
+                    yStart: .value(axisBaseline, 0),
+                    yEnd: .value(axisCum, point.cumulativeProfit)
                 )
                 .interpolationMethod(.monotone)
                 .foregroundStyle(
@@ -173,8 +178,8 @@ struct CumulativeProfitChartCard: View {
                 )
 
                 LineMark(
-                    x: .value("场次", point.index),
-                    y: .value("累计积分", point.cumulativeProfit)
+                    x: .value(axisSession, point.index),
+                    y: .value(axisCum, point.cumulativeProfit)
                 )
                 .interpolationMethod(.monotone)
                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
@@ -182,8 +187,8 @@ struct CumulativeProfitChartCard: View {
 
                 if points.count == 1 {
                     PointMark(
-                        x: .value("场次", point.index),
-                        y: .value("累计积分", point.cumulativeProfit)
+                        x: .value(axisSession, point.index),
+                        y: .value(axisCum, point.cumulativeProfit)
                     )
                     .foregroundStyle(lineColor)
                     .symbolSize(50)
@@ -191,13 +196,13 @@ struct CumulativeProfitChartCard: View {
             }
 
             if let point = selectedPoint {
-                RuleMark(x: .value("选中场次", point.index))
+                RuleMark(x: .value(axisSelected, point.index))
                     .foregroundStyle(Color.secondary.opacity(0.45))
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
 
                 PointMark(
-                    x: .value("选中场次", point.index),
-                    y: .value("累计积分", point.cumulativeProfit)
+                    x: .value(axisSelected, point.index),
+                    y: .value(axisCum, point.cumulativeProfit)
                 )
                 .foregroundStyle(lineColor)
                 .symbolSize(64)

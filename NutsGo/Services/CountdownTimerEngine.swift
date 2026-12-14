@@ -1,10 +1,17 @@
 import Foundation
 
 nonisolated enum CountdownMode: String, CaseIterable, Identifiable, Sendable {
-    case shotClock = "行动计时"
-    case roundTimer = "回合倒计时"
+    case shotClock = "shot_clock"
+    case roundTimer = "round_timer"
 
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .shotClock: return L10n.tr("timer.mode.shot_clock", fallback: "行动计时")
+        case .roundTimer: return L10n.tr("timer.mode.round_timer", fallback: "回合倒计时")
+        }
+    }
 
     var presetsSeconds: [Int] {
         switch self {
@@ -29,8 +36,8 @@ nonisolated enum CountdownMode: String, CaseIterable, Identifiable, Sendable {
 
     var extendLabel: String {
         switch self {
-        case .shotClock: return "+30s 延时"
-        case .roundTimer: return "+5m 延时"
+        case .shotClock: return L10n.tr("timer.extend.30s", fallback: "+30s 延时")
+        case .roundTimer: return L10n.tr("timer.extend.5m", fallback: "+5m 延时")
         }
     }
 

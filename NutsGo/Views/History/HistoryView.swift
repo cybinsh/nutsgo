@@ -47,9 +47,9 @@ struct HistoryView: View {
             if sessions.isEmpty {
                 ScrollView {
                     EmptyStateView(
-                        title: "暂无历史战绩",
-                        subtitle: "点击上方按钮记下你的第一场对局记录。",
-                        buttonTitle: "新增历史战绩",
+                        title: L10n.tr("history.empty.title", fallback: "暂无历史战绩"),
+                        subtitle: L10n.tr("history.empty.sub", fallback: "点击上方按钮记下你的第一场对局记录。"),
+                        buttonTitle: L10n.tr("records.add_personal", fallback: "新增历史战绩"),
                         action: onAddTap
                     )
                     .padding(.horizontal, 16)
@@ -62,23 +62,29 @@ struct HistoryView: View {
             }
         }
         .alert(
-            "确认删除这条战绩？",
+            L10n.tr("history.delete.title", fallback: "确认删除这条战绩？"),
             isPresented: Binding(
                 get: { sessionToDelete != nil },
                 set: { if !$0 { sessionToDelete = nil } }
             ),
             presenting: sessionToDelete
         ) { session in
-            Button("删除", role: .destructive) {
+            Button(L10n.tr("common.delete", fallback: "删除"), role: .destructive) {
                 modelContext.delete(session)
                 try? modelContext.save()
                 sessionToDelete = nil
             }
-            Button("取消", role: .cancel) {
+            Button(L10n.tr("common.cancel", fallback: "取消"), role: .cancel) {
                 sessionToDelete = nil
             }
         } message: { session in
-            Text("\(AppFormatters.fullDate(session.date)) · \(session.location)（\(AppFormatters.signedCurrency(session.netProfit))）删除后无法撤销。")
+            Text(L10n.fmt(
+                "history.delete.msg",
+                fallback: "%@ · %@（%@）删除后无法撤销。",
+                AppFormatters.fullDate(session.date),
+                session.location,
+                AppFormatters.signedCurrency(session.netProfit)
+            ))
         }
     }
 
@@ -91,7 +97,7 @@ struct HistoryView: View {
                     }
                 } header: {
                     HStack {
-                        Text("\(AppFormatters.monthTitle(group.monthKey)) · \(group.sessions.count) 场")
+                        Text(L10n.fmt("history.month_header", fallback: "%@ · %lld 场", AppFormatters.monthTitle(group.monthKey), group.sessions.count))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
                         Spacer()
@@ -170,7 +176,7 @@ struct HistoryView: View {
                 Button {
                     sessionToDelete = session
                 } label: {
-                    Label("删除", systemImage: "trash")
+                    Label(L10n.tr("common.delete", fallback: "删除"), systemImage: "trash")
                 }
                 .tint(.red)
             }

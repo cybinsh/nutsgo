@@ -5,13 +5,21 @@ import UIKit
 enum RecordsRoute: Hashable {
     case session(UUID)
     case settlement(UUID)
+    case analytics
 }
 
 enum RecordsSegment: String, CaseIterable, Identifiable {
-    case personal = "个人战绩"
-    case settlement = "多人对局"
+    case settlement = "settlement"
+    case personal = "personal"
 
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .settlement: return L10n.tr("records.segment.settlement", fallback: "Session")
+        case .personal: return L10n.tr("records.segment.personal", fallback: "个人战绩")
+        }
+    }
 }
 
 struct RecordsHubView: View {
@@ -77,7 +85,7 @@ struct RecordsHubView: View {
         NavigationStack(path: $navigationPath) {
             VStack(spacing: 0) {
                 VStack(spacing: 12) {
-                    Picker("战绩分类", selection: Binding(
+                    Picker(L10n.tr("records.segment_picker", fallback: "记录分类"), selection: Binding(
                         get: { segment },
                         set: { newValue in
                             withAnimation(.snappy(duration: 0.24)) {
@@ -86,7 +94,7 @@ struct RecordsHubView: View {
                         }
                     )) {
                         ForEach(RecordsSegment.allCases) { item in
-                            Text(item.rawValue).tag(item)
+                            Text(item.title).tag(item)
                         }
                     }
                     .pickerStyle(.segmented)
@@ -113,7 +121,9 @@ struct RecordsHubView: View {
                             HStack(spacing: 6) {
                                 Image(systemName: "plus.circle.fill")
                                     .font(.subheadline.weight(.semibold))
-                                Text(segment == .personal ? "新增历史战绩" : "新增多人对局")
+                                Text(segment == .personal
+                                     ? L10n.tr("records.add_personal", fallback: "新增历史战绩")
+                                     : L10n.tr("records.add_settlement", fallback: "记录新 Session"))
                                     .font(.subheadline.weight(.semibold))
                             }
                             .foregroundStyle(Color.accentColor)
@@ -138,13 +148,13 @@ struct RecordsHubView: View {
                             let dx = value.translation.width
                             let dy = value.translation.height
                             guard abs(dx) > abs(dy) * 1.4, abs(dx) > 36 else { return }
-                            if dx < 0 && segment == .personal {
-                                withAnimation(.snappy(duration: 0.24)) {
-                                    segment = .settlement
-                                }
-                            } else if dx > 0 && segment == .settlement {
+                            if dx < 0 && segment == .settlement {
                                 withAnimation(.snappy(duration: 0.24)) {
                                     segment = .personal
+                                }
+                            } else if dx > 0 && segment == .personal {
+                                withAnimation(.snappy(duration: 0.24)) {
+                                    segment = .settlement
                                 }
                             }
                         }
@@ -152,22 +162,9 @@ struct RecordsHubView: View {
 
                 GeometryReader { proxy in
                     let pageWidth = max(proxy.size.width, 1)
-                    let baseOffset: CGFloat = segment == .personal ? 0 : -pageWidth
+                    let baseOffset: CGFloat = segment == .settlement ? 0 : -pageWidth
 
                     HStack(spacing: 0) {
-                        HistoryView(
-                            sessions: sessions,
-                            onAddTap: onAddSessionTap,
-                            onSelectSession: { session in
-                                navigationPath.append(.session(session.id))
-                            },
-                            isEditing: isEditing,
-                            selectedSessionIDs: $selectedSessionIDs
-                        )
-                        .frame(width: pageWidth, height: proxy.size.height)
-                        .allowsHitTesting(segment == .personal)
-                        .accessibilityHidden(segment != .personal)
-
                         SettlementListContentView(
                             settlements: visibleSettlements,
                             onSelectSettlement: { settlement in
@@ -182,14 +179,27 @@ struct RecordsHubView: View {
                         .frame(width: pageWidth, height: proxy.size.height)
                         .allowsHitTesting(segment == .settlement)
                         .accessibilityHidden(segment != .settlement)
+
+                        HistoryView(
+                            sessions: sessions,
+                            onAddTap: onAddSessionTap,
+                            onSelectSession: { session in
+                                navigationPath.append(.session(session.id))
+                            },
+                            isEditing: isEditing,
+                            selectedSessionIDs: $selectedSessionIDs
+                        )
+                        .frame(width: pageWidth, height: proxy.size.height)
+                        .allowsHitTesting(segment == .personal)
+                        .accessibilityHidden(segment != .personal)
                     }
                     .offset(x: baseOffset + backgroundDragOffset)
                     .frame(width: pageWidth, height: proxy.size.height, alignment: .leading)
                     .animation(.snappy(duration: 0.26), value: segment)
                     .background(
                         BackgroundSegmentSwipeInstaller(
-                            canSwipeLeft: segment == .personal,
-                            canSwipeRight: segment == .settlement,
+                            canSwipeLeft: segment == .settlement,
+                            canSwipeRight: segment == .personal,
                             isEnabled: navigationPath.isEmpty,
                             onDragChanged: { delta in
                                 backgroundDragOffset = delta
@@ -197,10 +207,10 @@ struct RecordsHubView: View {
                             onDragEnded: { translationX, velocityX in
                                 let threshold = min(pageWidth * 0.22, 84)
                                 withAnimation(.snappy(duration: 0.26)) {
-                                    if segment == .personal && (translationX < -threshold || velocityX < -380) {
-                                        segment = .settlement
-                                    } else if segment == .settlement && (translationX > threshold || velocityX > 380) {
+                                    if segment == .settlement && (translationX < -threshold || velocityX < -380) {
                                         segment = .personal
+                                    } else if segment == .personal && (translationX > threshold || velocityX > 380) {
+                                        segment = .settlement
                                     }
                                     backgroundDragOffset = 0
                                 }
@@ -219,7 +229,21 @@ struct RecordsHubView: View {
                 }
             }
             .animation(.snappy(duration: 0.22), value: isEditing)
-            .appPageNavigationBar(title: "战绩") {
+            .appPageNavigationBar(title: L10n.tr("tab.records", fallback: "记录")) {
+                Button {
+                    AppTheme.hapticSelection()
+                    navigationPath.append(.analytics)
+                } label: {
+                    HStack(spacing: 4) {
+                        Image(systemName: "chart.bar.xaxis")
+                            .font(.subheadline.weight(.semibold))
+                        Text(L10n.tr("records.stats_btn", fallback: "统计"))
+                            .font(.subheadline.weight(.semibold))
+                    }
+                }
+                .disabled(isEditing)
+                .accessibilityLabel(L10n.tr("records.stats_a11y", fallback: "查看统计"))
+            } trailing: {
                 Button {
                     AppTheme.hapticSelection()
                     withAnimation(.snappy(duration: 0.22)) {
@@ -230,7 +254,7 @@ struct RecordsHubView: View {
                         }
                     }
                 } label: {
-                    Text(isEditing ? "完成" : "编辑")
+                    Text(isEditing ? L10n.tr("common.done", fallback: "完成") : L10n.tr("common.edit", fallback: "编辑"))
                         .font(.subheadline.weight(.semibold))
                 }
                 .disabled(!isEditing && currentAllIDs.isEmpty)
@@ -239,10 +263,15 @@ struct RecordsHubView: View {
                 batchDeleteAlertTitle,
                 isPresented: $showBatchDeleteConfirm
             ) {
-                Button("删除 \(currentSelectedIDs.count) \(segment == .personal ? "条" : "场")", role: .destructive) {
+                Button(
+                    segment == .personal
+                        ? L10n.fmt("records.batch_delete.confirm_personal", fallback: "删除 %lld 条", currentSelectedIDs.count)
+                        : L10n.fmt("records.batch_delete.confirm_settlement", fallback: "删除 %lld 场", currentSelectedIDs.count),
+                    role: .destructive
+                ) {
                     performBatchDelete()
                 }
-                Button("取消", role: .cancel) {}
+                Button(L10n.tr("common.cancel", fallback: "取消"), role: .cancel) {}
             } message: {
                 Text(batchDeleteAlertMessage)
             }
@@ -257,8 +286,8 @@ struct RecordsHubView: View {
                         )
                     } else {
                         EmptyStateView(
-                            title: "该战绩已删除",
-                            subtitle: "请返回个人战绩列表查看其他记录。"
+                            title: L10n.tr("session.deleted.title", fallback: "该战绩已删除"),
+                            subtitle: L10n.tr("session.deleted.sub", fallback: "请返回个人战绩列表查看其他记录。")
                         )
                         .padding(16)
                         .background(AppTheme.groupedBackground)
@@ -293,12 +322,17 @@ struct RecordsHubView: View {
                         )
                     } else {
                         EmptyStateView(
-                            title: "该对局已删除",
-                            subtitle: "请返回多人对局列表查看其他对局。"
+                            title: L10n.tr("settlement.deleted.title", fallback: "该对局已删除"),
+                            subtitle: L10n.tr("settlement.deleted.sub", fallback: "请返回多人对局列表查看其他对局。")
                         )
                         .padding(16)
                         .background(AppTheme.groupedBackground)
                     }
+                case .analytics:
+                    AnalyticsView(
+                        sessions: sessions,
+                        onAddTap: onAddSessionTap
+                    )
                 }
             }
             .onChange(of: navigationPath) { oldPath, newPath in
@@ -328,14 +362,14 @@ struct RecordsHubView: View {
     private var batchDeleteAlertTitle: String {
         let count = currentSelectedIDs.count
         return segment == .personal
-            ? "确认删除选中的 \(count) 条战绩？"
-            : "确认删除选中的 \(count) 场多人对局？"
+            ? L10n.fmt("records.batch_delete.title_personal", fallback: "确认删除选中的 %lld 条战绩？", count)
+            : L10n.fmt("records.batch_delete.title_settlement", fallback: "确认删除选中的 %lld 场多人对局？", count)
     }
 
     private var batchDeleteAlertMessage: String {
         segment == .personal
-            ? "删除后无法撤销，将从个人战绩和统计数据中永久移除。"
-            : "选中对局的结算记录和本地存档文件将被删除，无法撤销。"
+            ? L10n.tr("records.batch_delete.msg_personal", fallback: "删除后无法撤销，将从个人战绩和统计数据中永久移除。")
+            : L10n.tr("records.batch_delete.msg_settlement", fallback: "选中对局的结算记录和本地存档文件将被删除，无法撤销。")
     }
 
     private var batchEditBottomBar: some View {
@@ -348,7 +382,7 @@ struct RecordsHubView: View {
                 HStack(spacing: 6) {
                     Image(systemName: isAllSelected ? "checkmark.circle.fill" : "circle")
                         .font(.body)
-                    Text(isAllSelected ? "取消全选" : "全选")
+                    Text(isAllSelected ? L10n.tr("common.deselect_all", fallback: "取消全选") : L10n.tr("common.select_all", fallback: "全选"))
                         .font(.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(isAllSelected ? Color.accentColor : .primary)
@@ -361,7 +395,7 @@ struct RecordsHubView: View {
             Spacer(minLength: 8)
 
             if selectedCount > 0 {
-                Text("已选 \(selectedCount) 项")
+                Text(L10n.fmt("records.selected_count", fallback: "已选 %lld 项", selectedCount))
                     .font(.caption.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
@@ -374,7 +408,9 @@ struct RecordsHubView: View {
                 HStack(spacing: 5) {
                     Image(systemName: "trash")
                         .font(.subheadline.weight(.semibold))
-                    Text(selectedCount > 0 ? "删除 (\(selectedCount))" : "删除")
+                    Text(selectedCount > 0
+                         ? L10n.fmt("common.delete_count", fallback: "删除 (%lld)", selectedCount)
+                         : L10n.tr("common.delete", fallback: "删除"))
                         .font(.subheadline.weight(.semibold))
                         .monospacedDigit()
                 }

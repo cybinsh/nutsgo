@@ -12,7 +12,7 @@ struct SlashDatePicker: View {
     @State private var showPopover: Bool = false
 
     init(
-        title: String = "日期",
+        title: String = L10n.tr("common.date", fallback: "日期"),
         titleFont: Font = .body,
         titleColor: Color = .primary,
         date: Date,
@@ -26,7 +26,7 @@ struct SlashDatePicker: View {
     }
 
     init(
-        title: String = "日期",
+        title: String = L10n.tr("common.date", fallback: "日期"),
         titleFont: Font = .body,
         titleColor: Color = .primary,
         selection: Binding<Date>
@@ -72,7 +72,7 @@ struct SlashDatePicker: View {
             .popover(isPresented: $showPopover) {
                 VStack(spacing: 0) {
                     DatePicker(
-                        "选择日期",
+                        L10n.tr("common.select_date", fallback: "选择日期"),
                         selection: Binding(
                             get: { date },
                             set: { newValue in
@@ -92,7 +92,7 @@ struct SlashDatePicker: View {
                         .opacity(0.45)
 
                     HStack {
-                        Button("今天") {
+                        Button(L10n.tr("common.today", fallback: "今天")) {
                             let today = Date()
                             if !Calendar.current.isDate(date, inSameDayAs: today) {
                                 onSelectDate(today)
@@ -104,7 +104,7 @@ struct SlashDatePicker: View {
 
                         Spacer()
 
-                        Button("完成") {
+                        Button(L10n.tr("common.done", fallback: "完成")) {
                             AppTheme.hapticSelection()
                             showPopover = false
                         }

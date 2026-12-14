@@ -9,7 +9,7 @@ struct MonthlySummaryTableCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("月度战绩汇总")
+            Text(L10n.tr("table.monthly.title", fallback: "月度战绩汇总"))
                 .font(.headline)
 
             VStack(spacing: 0) {
@@ -40,7 +40,7 @@ struct MonthlySummaryTableCard: View {
                     .padding(.top, 2)
 
                 dataRow(
-                    month: "合计",
+                    month: L10n.tr("common.total", fallback: "合计"),
                     sessions: "\(totalMetrics.totalSessions)",
                     winRate: AppFormatters.winRate(totalMetrics.winRate),
                     hours: AppFormatters.hours(totalMetrics.totalHours),
@@ -56,17 +56,17 @@ struct MonthlySummaryTableCard: View {
 
     private var headerRow: some View {
         HStack(spacing: 4) {
-            Text("月份")
+            Text(L10n.tr("table.monthly.col_month", fallback: "月份"))
                 .frame(width: 64, alignment: .leading)
-            Text("场次")
+            Text(L10n.tr("table.monthly.col_sessions", fallback: "场次"))
                 .frame(width: 34, alignment: .trailing)
-            Text("胜率")
+            Text(L10n.tr("table.monthly.col_winrate", fallback: "胜率"))
                 .frame(width: 48, alignment: .trailing)
-            Text("时长")
+            Text(L10n.tr("table.monthly.col_hours", fallback: "时长"))
                 .frame(width: 44, alignment: .trailing)
-            Text("积分")
+            Text(L10n.tr("table.monthly.col_points", fallback: "积分"))
                 .frame(maxWidth: .infinity, alignment: .trailing)
-            Text("时均")
+            Text(L10n.tr("table.monthly.col_hourly", fallback: "时均"))
                 .frame(width: 68, alignment: .trailing)
         }
         .font(.caption2.weight(.semibold))

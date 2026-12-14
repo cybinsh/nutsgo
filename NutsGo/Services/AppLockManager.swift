@@ -137,7 +137,7 @@ final class AppLockManager {
         case .faceID: return "Face ID"
         case .touchID: return "Touch ID"
         case .opticID: return "Optic ID"
-        default: return "生物识别"
+        default: return L10n.tr("lock.biometrics", fallback: "生物识别")
         }
     }
 
@@ -215,7 +215,7 @@ final class AppLockManager {
         do {
             let success = try await context.evaluatePolicy(
                 .deviceOwnerAuthenticationWithBiometrics,
-                localizedReason: "解锁\(appName)，查看你的对局战绩与多人对局"
+                localizedReason: L10n.fmt("lock.biometrics_reason", fallback: "解锁%@，查看你的记录与统计", appName)
             )
             if success {
                 isDecoyMode = false

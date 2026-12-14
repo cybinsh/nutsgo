@@ -21,7 +21,7 @@ struct SessionRowView: View {
                 .frame(width: 3.5, height: 38)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(record.location.isEmpty ? "其他" : record.location)
+                Text(record.location.isEmpty ? L10n.tr("common.other", fallback: "其他") : record.location)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(1)

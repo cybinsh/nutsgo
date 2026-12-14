@@ -48,7 +48,7 @@ struct CountdownTimerView: View {
             .padding(.vertical, 14)
         }
         .background(AppTheme.groupedBackground)
-        .navigationTitle("倒计时")
+        .navigationTitle(L10n.tr("home.tool.timer.title", fallback: "倒计时"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbar {
@@ -60,7 +60,9 @@ struct CountdownTimerView: View {
                     Image(systemName: soundEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
                         .foregroundStyle(soundEnabled ? Color.accentColor : Color.secondary)
                 }
-                .accessibilityLabel(soundEnabled ? "关闭提示音" : "开启提示音")
+                .accessibilityLabel(soundEnabled
+                                    ? L10n.tr("timer.sound_off_a11y", fallback: "关闭提示音")
+                                    : L10n.tr("timer.sound_on_a11y", fallback: "开启提示音"))
             }
         }
         .onDisappear {
@@ -72,9 +74,9 @@ struct CountdownTimerView: View {
     // MARK: - Mode Picker
 
     private var modePicker: some View {
-        Picker("计时模式", selection: $mode) {
+        Picker(L10n.tr("timer.mode_picker", fallback: "计时模式"), selection: $mode) {
             ForEach(CountdownMode.allCases) { item in
-                Text(item.rawValue).tag(item)
+                Text(item.title).tag(item)
             }
         }
         .pickerStyle(.segmented)
@@ -90,7 +92,7 @@ struct CountdownTimerView: View {
         VStack(spacing: 14) {
             if mode == .roundTimer {
                 HStack(spacing: 10) {
-                    Text("第 \(roundNumber) 回合")
+                    Text(L10n.fmt("timer.round_number", fallback: "第 %lld 回合", roundNumber))
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(.primary)
 
@@ -99,7 +101,7 @@ struct CountdownTimerView: View {
                         roundNumber += 1
                         resetTimer(autoStart: false)
                     } label: {
-                        Text("下一回合")
+                        Text(L10n.tr("timer.next_round", fallback: "下一回合"))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(Color.accentColor)
                             .padding(.horizontal, 10)
@@ -170,7 +172,7 @@ struct CountdownTimerView: View {
                 .buttonStyle(.plain)
                 .disabled(isRunning)
 
-                Text("总时长 \(CountdownTimerEngine.formattedClock(remaining: totalSeconds))")
+                Text(L10n.fmt("timer.total_duration", fallback: "总时长 %@", CountdownTimerEngine.formattedClock(remaining: totalSeconds)))
                     .font(.caption.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
@@ -195,16 +197,18 @@ struct CountdownTimerView: View {
         let text: String
         let color: Color
         if isExpired {
-            text = "时间到"
+            text = L10n.tr("timer.status.expired", fallback: "时间到")
             color = ringColor
         } else if isRunning {
-            text = urgency == .critical ? "最后冲刺" : "计时中 · 屏幕常亮"
+            text = urgency == .critical
+                ? L10n.tr("timer.status.critical", fallback: "最后冲刺")
+                : L10n.tr("timer.status.running", fallback: "计时中 · 屏幕常亮")
             color = ringColor
         } else if remainingSeconds < totalSeconds {
-            text = "已暂停"
+            text = L10n.tr("timer.status.paused", fallback: "已暂停")
             color = .orange
         } else {
-            text = "准备就绪"
+            text = L10n.tr("timer.status.ready", fallback: "准备就绪")
             color = .secondary
         }
 
@@ -230,7 +234,7 @@ struct CountdownTimerView: View {
                 VStack(spacing: 4) {
                     Image(systemName: "arrow.counterclockwise")
                         .font(.headline.weight(.semibold))
-                    Text("重置")
+                    Text(L10n.tr("common.reset", fallback: "重置"))
                         .font(.caption2.weight(.semibold))
                 }
                 .foregroundStyle(.primary)
@@ -256,7 +260,13 @@ struct CountdownTimerView: View {
                 HStack(spacing: 8) {
                     Image(systemName: isExpired ? "arrow.clockwise" : (isRunning ? "pause.fill" : "play.fill"))
                         .font(.headline)
-                    Text(isExpired ? "再来一轮" : (isRunning ? "暂停" : (remainingSeconds < totalSeconds ? "继续" : "开始")))
+                    Text(isExpired
+                         ? L10n.tr("timer.btn.restart", fallback: "再来一轮")
+                         : (isRunning
+                            ? L10n.tr("timer.btn.pause", fallback: "暂停")
+                            : (remainingSeconds < totalSeconds
+                               ? L10n.tr("timer.btn.resume", fallback: "继续")
+                               : L10n.tr("timer.btn.start", fallback: "开始"))))
                         .font(.headline.weight(.semibold))
                 }
                 .foregroundStyle(.white)
@@ -299,11 +309,11 @@ struct CountdownTimerView: View {
     private var presetsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("快捷预设")
+                Text(L10n.tr("timer.presets_header", fallback: "快捷预设"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text("最后 5 秒自动震动提醒")
+                Text(L10n.tr("timer.presets_hint", fallback: "最后 5 秒自动震动提醒"))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }

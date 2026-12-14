@@ -5,7 +5,7 @@ import UIKit
 
 struct PasscodeLockView: View {
     var isActive: Bool = true
-    var subtitle: String = "请输入 4 位密码查看战绩与统计"
+    var subtitle: String = L10n.tr("passcode.lock_subtitle", fallback: "请输入 4 位密码查看记录与统计")
 
     @Environment(\.scenePhase) private var scenePhase
     @Environment(AppLockManager.self) private var appLock
@@ -79,7 +79,7 @@ struct PasscodeLockView: View {
             if appLock.unlock(with: pin) {
                 AppTheme.hapticImpact()
             } else {
-                triggerError("密码不正确，请重试")
+                triggerError(L10n.tr("passcode.error.wrong", fallback: "密码不正确，请重试"))
             }
         }
     }
@@ -152,9 +152,9 @@ enum PasscodeSheetMode: String, Identifiable {
 
     var navigationTitle: String {
         switch self {
-        case .enable: return "设置隐私密码"
-        case .change: return "修改隐私密码"
-        case .disable: return "关闭隐私密码"
+        case .enable: return L10n.tr("passcode.mode.enable", fallback: "设置隐私密码")
+        case .change: return L10n.tr("passcode.mode.change", fallback: "修改隐私密码")
+        case .disable: return L10n.tr("passcode.mode.disable", fallback: "关闭隐私密码")
         }
     }
 }
@@ -182,11 +182,15 @@ struct PasscodeSetupSheet: View {
     private var promptText: String {
         switch step {
         case .verifyCurrent:
-            return mode == .disable ? "请输入当前密码以关闭隐私锁" : "请先验证当前 4 位隐私密码"
+            return mode == .disable
+                ? L10n.tr("passcode.prompt.verify_disable", fallback: "请输入当前密码以关闭隐私锁")
+                : L10n.tr("passcode.prompt.verify_current", fallback: "请先验证当前 4 位隐私密码")
         case .enterNew:
-            return mode == .change ? "请输入新的 4 位隐私密码" : "请设置 4 位数字隐私密码"
+            return mode == .change
+                ? L10n.tr("passcode.prompt.enter_change", fallback: "请输入新的 4 位隐私密码")
+                : L10n.tr("passcode.prompt.enter_new", fallback: "请设置 4 位数字隐私密码")
         case .confirmNew:
-            return "请再次输入密码以确认"
+            return L10n.tr("passcode.prompt.confirm_new", fallback: "请再次输入密码以确认")
         }
     }
 
@@ -225,7 +229,7 @@ struct PasscodeSetupSheet: View {
                             .foregroundStyle(Color.accentColor)
                             .padding(.top, 1)
 
-                        Text("特殊密码提示：锁屏时输入 1234 可进入「空数据隐私模式」，不展示且不影响真实记录，因此 1234 不可设为常规隐私密码。")
+                        Text(L10n.tr("passcode.decoy_hint", fallback: "特殊密码提示：锁屏时输入 1234 可进入「空数据隐私模式」，不展示且不影响真实记录，因此 1234 不可设为常规隐私密码。"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -248,7 +252,7 @@ struct PasscodeSetupSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") { dismiss() }
+                    Button(L10n.tr("common.cancel", fallback: "取消")) { dismiss() }
                 }
             }
             .onAppear {
@@ -279,19 +283,19 @@ struct PasscodeSetupSheet: View {
                 AppTheme.hapticImpact()
                 if mode == .disable {
                     appLock.disablePasscode()
-                    onCompleted("已关闭隐私密码。")
+                    onCompleted(L10n.tr("passcode.done.disabled", fallback: "已关闭隐私密码。"))
                     dismiss()
                 } else {
                     enteredPin = ""
                     step = .enterNew
                 }
             } else {
-                triggerError("当前密码不正确，请重新输入")
+                triggerError(L10n.tr("passcode.error.current_wrong", fallback: "当前密码不正确，请重新输入"))
             }
 
         case .enterNew:
             if pin == AppLockManager.decoyPasscode {
-                triggerError("1234 为空数据模式保留密码，请设置其他 4 位密码")
+                triggerError(L10n.tr("passcode.error.decoy_reserved", fallback: "1234 为空数据模式保留密码，请设置其他 4 位密码"))
                 return
             }
             firstNewPin = pin
@@ -305,11 +309,13 @@ struct PasscodeSetupSheet: View {
             if pin == firstNewPin {
                 appLock.setPasscode(pin)
                 AppTheme.hapticImpact()
-                onCompleted(mode == .change ? "已更新隐私密码。" : "已开启隐私密码，查看「战绩」或「统计」及从后台返回受保护页面时生效。")
+                onCompleted(mode == .change
+                            ? L10n.tr("passcode.done.changed", fallback: "已更新隐私密码。")
+                            : L10n.tr("passcode.done.enabled", fallback: "已开启隐私密码，查看「记录」与「统计」及从后台返回受保护页面时生效。"))
                 dismiss()
             } else {
                 firstNewPin = ""
-                triggerError("两次输入的密码不一致，请重新设置")
+                triggerError(L10n.tr("passcode.error.mismatch", fallback: "两次输入的密码不一致，请重新设置"))
                 Task {
                     try? await Task.sleep(for: .milliseconds(360))
                     step = .enterNew
@@ -396,7 +402,7 @@ private struct PasscodeKeypadView: View {
                             .frame(width: 72, height: 72)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("使用生物识别解锁")
+                    .accessibilityLabel(L10n.tr("passcode.a11y.biometrics", fallback: "使用生物识别解锁"))
                 } else {
                     Color.clear
                         .frame(width: 72, height: 72)
@@ -411,7 +417,7 @@ private struct PasscodeKeypadView: View {
                         .frame(width: 72, height: 72)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("删除")
+                .accessibilityLabel(L10n.tr("common.delete", fallback: "删除"))
             }
         }
     }

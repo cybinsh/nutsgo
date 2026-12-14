@@ -47,7 +47,7 @@ struct LocalProfileEditorView: View {
                                 .foregroundStyle(.secondary)
                                 .lineLimit(2)
                         } else {
-                            Text("个人战绩 \(sessionCount) 场 · 多人对局 \(settlementCount) 局")
+                            Text(L10n.fmt("profile_editor.counts", fallback: "个人战绩 %lld 场 · 多人对局 %lld 局", sessionCount, settlementCount))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -56,7 +56,7 @@ struct LocalProfileEditorView: View {
                 .padding(.vertical, 4)
             }
 
-            Section("选择头像") {
+            Section(L10n.tr("profile_editor.choose_avatar", fallback: "选择头像")) {
                 LazyVGrid(columns: avatarColumns, spacing: 10) {
                     ForEach(LocalUserProfile.presetAvatars, id: \.self) { symbol in
                         let isSelected = avatar == symbol
@@ -85,29 +85,29 @@ struct LocalProfileEditorView: View {
 
             Section {
                 HStack {
-                    Text("昵称")
+                    Text(L10n.tr("profile_editor.nickname", fallback: "昵称"))
                     Spacer()
-                    TextField("例如：老陈 / 我", text: $nickname)
+                    TextField(L10n.tr("profile_editor.nickname_placeholder", fallback: "例如：老陈 / 我"), text: $nickname)
                         .multilineTextAlignment(.trailing)
                 }
 
                 HStack {
-                    Text("个性签名")
+                    Text(L10n.tr("profile_editor.bio", fallback: "个性签名"))
                     Spacer()
-                    TextField("选填，如：稳扎稳打", text: $bio)
+                    TextField(L10n.tr("profile_editor.bio_placeholder", fallback: "选填，如：稳扎稳打"), text: $bio)
                         .multilineTextAlignment(.trailing)
                 }
             } header: {
-                Text("档案信息")
+                Text(L10n.tr("profile_editor.info_header", fallback: "档案信息"))
             } footer: {
-                Text("档案仅保存在本机，无需联网登录。设置昵称后，新建多人对局将默认以此昵称作为「我」带入，并随全量备份一起保存。")
+                Text(L10n.tr("profile_editor.info_footer", fallback: "档案仅保存在本机，无需联网登录。设置昵称后，新建多人对局将默认以此昵称作为「我」带入，并随全量备份一起保存。"))
             }
         }
-        .navigationTitle("个人档案")
+        .navigationTitle(L10n.tr("profile.local_profile", fallback: "个人档案"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("保存") {
+                Button(L10n.tr("common.save", fallback: "保存")) {
                     if !appLock.isDecoyMode {
                         preferences.userProfile = previewProfile
                     }

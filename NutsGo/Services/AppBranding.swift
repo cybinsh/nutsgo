@@ -1,7 +1,10 @@
 import Foundation
 
 enum AppBranding {
-    static let fallbackDisplayName = "NutsGo"
+    nonisolated static let fallbackDisplayName = "NutsGo"
+    nonisolated static var slogan: String {
+        L10n.tr("app.slogan", fallback: "策略分析 · 牌桌工具 · 记分统计")
+    }
     static let contactEmail = "cybinsh@126.com"
 
     nonisolated static var displayName: String {

@@ -145,7 +145,7 @@ enum SettlementCreationHelper {
         context: ModelContext,
         isDecoyMode: Bool
     ) -> GameSettlement {
-        let meName = isDecoyMode ? "我" : preferences.userProfile.settlementDisplayName
+        let meName = isDecoyMode ? L10n.tr("common.me", fallback: "我") : preferences.userProfile.settlementDisplayName
         let initialPlayers = [SelectablePlayerCandidate(name: meName, isMe: true)]
 
         return createSettlement(

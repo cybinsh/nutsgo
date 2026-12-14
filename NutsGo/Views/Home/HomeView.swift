@@ -1,5 +1,4 @@
 import SwiftUI
-import SwiftData
 
 enum HomeToolKind: String, Identifiable, Hashable {
     case equity
@@ -12,7 +11,6 @@ enum HomeToolKind: String, Identifiable, Hashable {
 
 enum HomeRoute: Hashable {
     case tool(HomeToolKind)
-    case settlement(UUID)
 }
 
 private struct HomeToolItem: Identifiable {
@@ -26,67 +24,50 @@ private struct HomeToolItem: Identifiable {
 }
 
 struct HomeView: View {
-    let sessions: [GameSession]
-    let settlements: [GameSettlement]
     @Binding var navigationPath: [HomeRoute]
-    @Binding var pendingSettlement: GameSettlement?
-    @Binding var draftSettlementID: UUID?
     let onStartGameTap: () -> Void
-
-    @Environment(\.modelContext) private var modelContext
-    @Environment(AppLockManager.self) private var appLock
 
     @State private var emblemTapCount: Int = 0
     @State private var emblemPulse: Bool = false
     @State private var pulseResetTask: Task<Void, Never>? = nil
 
-    private let toolItems: [HomeToolItem] = [
+    private var toolItems: [HomeToolItem] {
+        [
         HomeToolItem(
             kind: .equity,
-            title: "胜率计算",
-            subtitle: "翻前 / 翻后模拟",
+            title: L10n.tr("home.tool.equity.title", fallback: "胜率计算"),
+            subtitle: L10n.tr("home.tool.equity.sub", fallback: "翻前 / 翻后模拟"),
             systemImage: "desktopcomputer",
             tint: .orange
         ),
         HomeToolItem(
             kind: .callFold,
-            title: "Call / Fold",
-            subtitle: "关键决策参考",
+            title: L10n.tr("home.tool.callfold.title", fallback: "Call / Fold"),
+            subtitle: L10n.tr("home.tool.callfold.sub", fallback: "关键决策参考"),
             systemImage: "sparkles",
             tint: .purple
         ),
         HomeToolItem(
             kind: .timer,
-            title: "倒计时",
-            subtitle: "回合 / 行动计时",
+            title: L10n.tr("home.tool.timer.title", fallback: "倒计时"),
+            subtitle: L10n.tr("home.tool.timer.sub", fallback: "回合 / 行动计时"),
             systemImage: "timer",
             tint: .red
         ),
         HomeToolItem(
             kind: .quickMath,
-            title: "概率速算",
-            subtitle: "成牌 / 买花 / 胜率速查",
+            title: L10n.tr("home.tool.quickmath.title", fallback: "概率速算"),
+            subtitle: L10n.tr("home.tool.quickmath.sub", fallback: "成牌 / 买花 / 胜率速查"),
             systemImage: "percent",
             tint: .teal
         )
-    ]
+        ]
+    }
 
     private let columns = [
         GridItem(.flexible(), spacing: 12),
         GridItem(.flexible(), spacing: 12)
     ]
-
-    private var suggestedLocations: [String] {
-        SettlementCreationHelper.suggestedLocations(from: settlements)
-    }
-
-    private var lastGamePlayerCandidates: [SelectablePlayerCandidate] {
-        SettlementCreationHelper.lastGamePlayerCandidates(from: settlements)
-    }
-
-    private var otherHistoricalPlayerCandidates: [SelectablePlayerCandidate] {
-        SettlementCreationHelper.otherHistoricalPlayerCandidates(from: settlements)
-    }
 
     var body: some View {
         NavigationStack(path: $navigationPath) {
@@ -100,7 +81,7 @@ struct HomeView: View {
                 .padding(.vertical, 14)
             }
             .background(AppTheme.groupedBackground)
-            .appPageNavigationBar(title: "首页") {
+            .appPageNavigationBar(title: L10n.tr("tab.home", fallback: "首页")) {
                 EmptyView()
             }
             .navigationDestination(for: HomeRoute.self) { route in
@@ -116,74 +97,8 @@ struct HomeView: View {
                     case .quickMath:
                         QuickMathView()
                     }
-                case .settlement(let id):
-                    if let target = resolveSettlement(id: id) {
-                        SettlementDetailView(
-                            settlement: target,
-                            sessions: sessions,
-                            suggestedLocations: suggestedLocations,
-                            locationLastPerHand: SettlementCreationHelper.latestPerHandByLocation(
-                                from: settlements,
-                                excluding: target.id
-                            ),
-                            lastGamePlayerCandidates: lastGamePlayerCandidates,
-                            otherHistoricalPlayerCandidates: otherHistoricalPlayerCandidates,
-                            onSaveAndPersist: { settlement in
-                                if draftSettlementID == settlement.id {
-                                    draftSettlementID = nil
-                                }
-                                SettlementCreationHelper.saveAndPersist(
-                                    settlement,
-                                    context: modelContext,
-                                    isDecoyMode: appLock.isDecoyMode
-                                )
-                            },
-                            onMarkEdited: { settlement in
-                                if draftSettlementID == settlement.id {
-                                    draftSettlementID = nil
-                                }
-                            }
-                        )
-                    } else {
-                        EmptyStateView(
-                            title: "该对局已删除",
-                            subtitle: "请返回首页或前往战绩列表查看其他记录。"
-                        )
-                        .padding(16)
-                        .background(AppTheme.groupedBackground)
-                    }
                 }
             }
-            .onChange(of: navigationPath) { oldPath, newPath in
-                guard let draftID = draftSettlementID else { return }
-                if oldPath.contains(.settlement(draftID)) && !newPath.contains(.settlement(draftID)) {
-                    discardUntouchedDraft(id: draftID)
-                }
-            }
-        }
-    }
-
-    private func resolveSettlement(id: UUID) -> GameSettlement? {
-        if let found = settlements.first(where: { $0.id == id }) {
-            return found
-        }
-        if let pending = pendingSettlement, pending.id == id {
-            return pending
-        }
-        return nil
-    }
-
-    private func discardUntouchedDraft(id: UUID) {
-        draftSettlementID = nil
-        if let target = resolveSettlement(id: id) {
-            if pendingSettlement?.id == id {
-                pendingSettlement = nil
-            }
-            SettlementCreationHelper.deleteSettlement(
-                target,
-                context: modelContext,
-                isDecoyMode: appLock.isDecoyMode
-            )
         }
     }
 
@@ -230,7 +145,7 @@ struct HomeView: View {
                             .font(.system(size: 22, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
 
-                        Text("牌桌决策 · 多人结算 · 战绩统计")
+                        Text(AppBranding.slogan)
                             .font(.caption.weight(.medium))
                             .foregroundStyle(Color.white.opacity(0.76))
                             .lineLimit(1)
@@ -251,7 +166,7 @@ struct HomeView: View {
             .shadow(color: Color.black.opacity(0.14), radius: 10, x: 0, y: 5)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(AppBranding.displayName)，点击播放徽标动效")
+        .accessibilityLabel(L10n.fmt("home.banner.a11y", fallback: "%@，点击播放徽标动效", AppBranding.displayName))
     }
 
     private func triggerEmblemTap() {
@@ -322,11 +237,11 @@ struct HomeView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("开始记分")
+                    Text(L10n.tr("home.start_game.title", fallback: "记录新 Session"))
                         .font(.title3.weight(.bold))
                         .foregroundStyle(.primary)
 
-                    Text("立即创建多人记分单并实时统计")
+                    Text(L10n.tr("home.start_game.sub", fallback: "立即创建多人记分单并实时统计"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .lineLimit(2)
@@ -347,7 +262,7 @@ struct HomeView: View {
 
     private var toolsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("实用工具")
+            Text(L10n.tr("home.tools.header", fallback: "实用工具"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 2)

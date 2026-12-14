@@ -19,11 +19,11 @@ struct BalancePreviewSheet: View {
                 }
             }
             .background(AppTheme.groupedBackground)
-            .navigationTitle("分差配平确认")
+            .navigationTitle(L10n.tr("balance.nav_title", fallback: "分差配平确认"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("取消") {
+                    Button(L10n.tr("common.cancel", fallback: "取消")) {
                         dismiss()
                     }
                 }
@@ -39,15 +39,15 @@ struct BalancePreviewSheet: View {
         switch proposal.state {
         case .shortage(let amount):
             isShortage = true
-            titleText = "分差缺口 \(AppFormatters.plainCurrency(amount))"
-            detailText = "由以下 \(proposal.allocations.count) 位正收益玩家按比例平摊（最大余数法取整到 1 单位），不会修改原始初始分与结算分记录。"
+            titleText = L10n.fmt("balance.shortage_title", fallback: "分差缺口 %@", AppFormatters.plainCurrency(amount))
+            detailText = L10n.fmt("balance.shortage_detail", fallback: "由以下 %lld 位正收益玩家按比例平摊（最大余数法取整到 1 单位），不会修改原始初始分与结算分记录。", proposal.allocations.count)
         case .surplus(let amount):
             isShortage = false
-            titleText = "分差盈余 \(AppFormatters.plainCurrency(amount))"
-            detailText = "按负收益比例分配给以下 \(proposal.allocations.count) 位负收益玩家（最大余数法取整到 1 单位），不会修改原始初始分与结算分记录。"
+            titleText = L10n.fmt("balance.surplus_title", fallback: "分差盈余 %@", AppFormatters.plainCurrency(amount))
+            detailText = L10n.fmt("balance.surplus_detail", fallback: "按负收益比例分配给以下 %lld 位负收益玩家（最大余数法取整到 1 单位），不会修改原始初始分与结算分记录。", proposal.allocations.count)
         case .balanced:
             isShortage = false
-            titleText = "总分已平"
+            titleText = L10n.tr("settlement.status.balanced_exact", fallback: "总分已平")
             detailText = ""
         }
 
@@ -69,19 +69,19 @@ struct BalancePreviewSheet: View {
                 .appCard()
 
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("分摊明细（请核对）")
+                    Text(L10n.tr("balance.breakdown_header", fallback: "分摊明细（请核对）"))
                         .font(.headline)
 
                     HStack(spacing: 4) {
-                        Text("玩家")
+                        Text(L10n.tr("common.player", fallback: "玩家"))
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Text("原始")
+                        Text(L10n.tr("balance.col_raw", fallback: "原始"))
                             .frame(width: 64, alignment: .trailing)
-                        Text("占比")
+                        Text(L10n.tr("balance.col_share", fallback: "占比"))
                             .frame(width: 48, alignment: .trailing)
-                        Text("调整")
+                        Text(L10n.tr("balance.col_adj", fallback: "调整"))
                             .frame(width: 58, alignment: .trailing)
-                        Text("最终")
+                        Text(L10n.tr("balance.col_final", fallback: "最终"))
                             .frame(width: 66, alignment: .trailing)
                     }
                     .font(.caption2.weight(.semibold))
@@ -139,10 +139,15 @@ struct BalancePreviewSheet: View {
 
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("总分零和校验")
+                        Text(L10n.tr("balance.zero_sum_title", fallback: "总分零和校验"))
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.secondary)
-                        Text("原始差额 \(AppFormatters.signedCurrency(proposal.totalRawNetBefore)) → 配平后总和 \(AppFormatters.signedCurrency(proposal.totalFinalNetAfter))")
+                        Text(L10n.fmt(
+                            "balance.zero_sum_detail",
+                            fallback: "原始差额 %@ → 配平后总和 %@",
+                            AppFormatters.signedCurrency(proposal.totalRawNetBefore),
+                            AppFormatters.signedCurrency(proposal.totalFinalNetAfter)
+                        ))
                             .font(.system(.subheadline, design: .rounded, weight: .semibold))
                             .monospacedDigit()
                     }
@@ -158,7 +163,7 @@ struct BalancePreviewSheet: View {
                     onConfirm(proposal)
                     dismiss()
                 } label: {
-                    Text("确认应用配平")
+                    Text(L10n.tr("balance.confirm_btn", fallback: "确认应用配平"))
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 14)
@@ -175,7 +180,7 @@ struct BalancePreviewSheet: View {
                 .font(.system(size: 44))
                 .foregroundStyle(.orange)
 
-            Text("无法按比例配平")
+            Text(L10n.tr("balance.cannot_title", fallback: "无法按比例配平"))
                 .font(.headline)
 
             Text(error.localizedDescription)
@@ -183,7 +188,7 @@ struct BalancePreviewSheet: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
 
-            Button("返回核对积分") {
+            Button(L10n.tr("balance.back_btn", fallback: "返回核对积分")) {
                 dismiss()
             }
             .buttonStyle(.borderedProminent)

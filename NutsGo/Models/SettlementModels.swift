@@ -101,13 +101,13 @@ enum BalanceProposalError: Error, Equatable, LocalizedError, Sendable {
     var errorDescription: String? {
         switch self {
         case .emptyPlayers:
-            return "当前对局还没有玩家记录。"
+            return L10n.tr("balance.error.empty_players", fallback: "当前对局还没有玩家记录。")
         case .alreadyBalanced:
-            return "当前总分已经平账，无需配平。"
+            return L10n.tr("balance.error.already_balanced", fallback: "当前总分已经平账，无需配平。")
         case .noEligibleWinners:
-            return "当前存在分差缺口，但本场没有正收益（净分 > 0）玩家，无法按比例分摊，请先核对各位玩家的初始分与结算分。"
+            return L10n.tr("balance.error.no_winners", fallback: "当前存在分差缺口，但本场没有正收益（净分 > 0）玩家，无法按比例分摊，请先核对各位玩家的初始分与结算分。")
         case .noEligibleLosers:
-            return "当前存在分差盈余，但本场没有负收益（净分 < 0）玩家，无法按比例分配，请先核对各位玩家的初始分与结算分。"
+            return L10n.tr("balance.error.no_losers", fallback: "当前存在分差盈余，但本场没有负收益（净分 < 0）玩家，无法按比例分配，请先核对各位玩家的初始分与结算分。")
         }
     }
 }

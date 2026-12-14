@@ -21,57 +21,56 @@ struct AnalyticsView: View {
     ]
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                LazyVStack(spacing: 16) {
-                    if sessions.isEmpty {
+        ScrollView {
+            LazyVStack(spacing: 16) {
+                if sessions.isEmpty {
+                    EmptyStateView(
+                        title: L10n.tr("analytics.empty.title", fallback: "暂无统计数据"),
+                        subtitle: L10n.tr("analytics.empty.sub", fallback: "录入对局战绩后，这里将展示累计曲线、月度对比、胜率分析与地点拆解。"),
+                        buttonTitle: L10n.tr("analytics.empty.btn", fallback: "新增战绩"),
+                        action: onAddTap
+                    )
+                } else {
+                    let allRecords = sessions.map(\.record)
+                    let scopedRecords = SessionAnalyticsEngine.filter(allRecords, timeRange: timeRange)
+
+                    timeRangePicker
+
+                    if scopedRecords.isEmpty {
                         EmptyStateView(
-                            title: "暂无统计数据",
-                            subtitle: "录入对局战绩后，这里将展示累计曲线、月度对比、胜率分析与地点拆解。",
-                            buttonTitle: "新增战绩",
-                            action: onAddTap
+                            title: L10n.tr("analytics.range_empty.title", fallback: "该时间段暂无战绩"),
+                            subtitle: L10n.tr("analytics.range_empty.sub", fallback: "切换至「全部」查看完整历史统计。")
                         )
                     } else {
-                        let allRecords = sessions.map(\.record)
-                        let scopedRecords = SessionAnalyticsEngine.filter(allRecords, timeRange: timeRange)
+                        let metrics = SessionAnalyticsEngine.overviewMetrics(for: scopedRecords)
+                        let monthlySummaries = SessionAnalyticsEngine.monthlySummaries(for: scopedRecords, ascending: false)
+                        let locationSummaries = SessionAnalyticsEngine.locationSummaries(for: scopedRecords)
 
-                        timeRangePicker
-
-                        if scopedRecords.isEmpty {
-                            EmptyStateView(
-                                title: "该时间段暂无战绩",
-                                subtitle: "切换至「全部」查看完整历史统计。"
-                            )
-                        } else {
-                            let metrics = SessionAnalyticsEngine.overviewMetrics(for: scopedRecords)
-                            let monthlySummaries = SessionAnalyticsEngine.monthlySummaries(for: scopedRecords, ascending: false)
-                            let locationSummaries = SessionAnalyticsEngine.locationSummaries(for: scopedRecords)
-
-                            overviewHeroCard(metrics: metrics)
-                            CumulativeProfitChartCard(records: scopedRecords)
-                            efficiencySection(metrics: metrics)
-                            extremesSection(metrics: metrics)
-                            advancedInsightsSection(metrics: metrics)
-                            MonthlyProfitChartCard(summaries: monthlySummaries)
-                            MonthlySummaryTableCard(summaries: monthlySummaries, totalMetrics: metrics)
-                            LocationBreakdownCard(summaries: locationSummaries)
-                        }
+                        overviewHeroCard(metrics: metrics)
+                        CumulativeProfitChartCard(records: scopedRecords)
+                        efficiencySection(metrics: metrics)
+                        extremesSection(metrics: metrics)
+                        advancedInsightsSection(metrics: metrics)
+                        MonthlyProfitChartCard(summaries: monthlySummaries)
+                        MonthlySummaryTableCard(summaries: monthlySummaries, totalMetrics: metrics)
+                        LocationBreakdownCard(summaries: locationSummaries)
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
             }
-            .background(AppTheme.groupedBackground)
-            .appPageNavigationBar(title: "统计") {
-                EmptyView()
-            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
+        .background(AppTheme.groupedBackground)
+        .navigationTitle(L10n.tr("records.stats_btn", fallback: "统计"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
     }
 
     private var timeRangePicker: some View {
-        Picker("统计区间", selection: $timeRange) {
+        Picker(L10n.tr("analytics.range_picker", fallback: "统计区间"), selection: $timeRange) {
             ForEach(AnalyticsTimeRange.allCases) { range in
-                Text(range.rawValue).tag(range)
+                Text(range.title).tag(range)
             }
         }
         .pickerStyle(.segmented)
@@ -89,13 +88,13 @@ struct AnalyticsView: View {
 
         return VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .center) {
-                Text("累计净分")
+                Text(L10n.tr("analytics.hero.cum_net", fallback: "累计净分"))
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.secondary)
 
                 Spacer()
 
-                Text("\(metrics.totalSessions) 场 · \(AppFormatters.hours(metrics.totalHours))")
+                Text(L10n.fmt("analytics.hero.sessions_hours", fallback: "%lld 场 · %@", metrics.totalSessions, AppFormatters.hours(metrics.totalHours)))
                     .font(.caption.weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
@@ -118,7 +117,7 @@ struct AnalyticsView: View {
 
             HStack(spacing: 0) {
                 heroMiniMetric(
-                    title: "时均净分",
+                    title: L10n.tr("analytics.hero.hourly", fallback: "时均净分"),
                     value: AppFormatters.signedHourly(metrics.hourlyRate),
                     color: AppTheme.profitColor(
                         for: metrics.hourlyRate,
@@ -131,9 +130,9 @@ struct AnalyticsView: View {
                     .frame(height: 32)
 
                 heroMiniMetric(
-                    title: "胜率",
+                    title: L10n.tr("analytics.metric.win_rate", fallback: "胜率"),
                     value: AppFormatters.winRate(metrics.winRate),
-                    subtitle: "\(metrics.winningSessions)胜\(metrics.losingSessions)负\(metrics.breakevenSessions > 0 ? "\(metrics.breakevenSessions)平" : "")",
+                    subtitle: wldSubtitle(metrics: metrics, compact: true),
                     color: .primary
                 )
 
@@ -141,7 +140,7 @@ struct AnalyticsView: View {
                     .frame(height: 32)
 
                 heroMiniMetric(
-                    title: "场均净分",
+                    title: L10n.tr("analytics.hero.avg_session", fallback: "场均净分"),
                     value: AppFormatters.signedCurrency(metrics.averageProfitPerSession, forceOneDecimal: true),
                     color: AppTheme.profitColor(
                         for: metrics.averageProfitPerSession,
@@ -184,16 +183,16 @@ struct AnalyticsView: View {
 
     private func efficiencySection(metrics: OverviewMetrics) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("效率与胜率")
+            Text(L10n.tr("analytics.section.efficiency", fallback: "效率与胜率"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 2)
 
             LazyVGrid(columns: twoColumns, spacing: 12) {
                 MetricCardView(
-                    title: "时均得分",
+                    title: L10n.tr("analytics.metric.hourly_rate", fallback: "时均得分"),
                     value: AppFormatters.signedHourly(metrics.hourlyRate),
-                    subtitle: "净积分 \(AppFormatters.signedCurrency(metrics.totalProfit))",
+                    subtitle: L10n.fmt("analytics.metric.net_points_sub", fallback: "净积分 %@", AppFormatters.signedCurrency(metrics.totalProfit)),
                     valueColor: AppTheme.profitColor(
                         for: metrics.hourlyRate,
                         scheme: preferences.profitColorScheme,
@@ -202,21 +201,21 @@ struct AnalyticsView: View {
                 )
 
                 MetricCardView(
-                    title: "胜率",
+                    title: L10n.tr("analytics.metric.win_rate", fallback: "胜率"),
                     value: AppFormatters.winRate(metrics.winRate),
-                    subtitle: "\(metrics.winningSessions)胜 · \(metrics.losingSessions)负\(metrics.breakevenSessions > 0 ? " · \(metrics.breakevenSessions)平" : "")"
+                    subtitle: wldSubtitle(metrics: metrics, compact: false)
                 )
 
                 MetricCardView(
-                    title: "总时长",
+                    title: L10n.tr("analytics.metric.total_hours", fallback: "总时长"),
                     value: AppFormatters.hours(metrics.totalHours),
-                    subtitle: "共 \(metrics.totalSessions) 场"
+                    subtitle: L10n.fmt("analytics.metric.total_sessions_sub", fallback: "共 %lld 场", metrics.totalSessions)
                 )
 
                 MetricCardView(
-                    title: "场均积分",
+                    title: L10n.tr("analytics.metric.avg_session", fallback: "场均积分"),
                     value: AppFormatters.signedCurrency(metrics.averageProfitPerSession, forceOneDecimal: true),
-                    subtitle: "单场平均净积分",
+                    subtitle: L10n.tr("analytics.metric.avg_session_sub", fallback: "单场平均净积分"),
                     valueColor: AppTheme.profitColor(
                         for: metrics.averageProfitPerSession,
                         scheme: preferences.profitColorScheme,
@@ -229,14 +228,14 @@ struct AnalyticsView: View {
 
     private func extremesSection(metrics: OverviewMetrics) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("积分极值与均值")
+            Text(L10n.tr("analytics.section.extremes", fallback: "积分极值与均值"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 2)
 
             LazyVGrid(columns: twoColumns, spacing: 12) {
                 MetricCardView(
-                    title: "单场最高得分",
+                    title: L10n.tr("analytics.metric.max_win", fallback: "单场最高得分"),
                     value: metrics.maxWin.map { AppFormatters.signedCurrency($0) } ?? "—",
                     valueColor: metrics.maxWin != nil
                         ? AppTheme.positiveColor(scheme: preferences.profitColorScheme, colorScheme: colorScheme)
@@ -244,7 +243,7 @@ struct AnalyticsView: View {
                 )
 
                 MetricCardView(
-                    title: "单场最大失分",
+                    title: L10n.tr("analytics.metric.max_loss", fallback: "单场最大失分"),
                     value: metrics.maxLoss.map { AppFormatters.signedCurrency($0) } ?? "—",
                     valueColor: metrics.maxLoss != nil
                         ? AppTheme.negativeColor(scheme: preferences.profitColorScheme, colorScheme: colorScheme)
@@ -252,7 +251,7 @@ struct AnalyticsView: View {
                 )
 
                 MetricCardView(
-                    title: "胜场场均得分",
+                    title: L10n.tr("analytics.metric.avg_win", fallback: "胜场场均得分"),
                     value: metrics.averageWin.map { AppFormatters.signedCurrency($0, forceOneDecimal: true) } ?? "—",
                     valueColor: metrics.averageWin != nil
                         ? AppTheme.positiveColor(scheme: preferences.profitColorScheme, colorScheme: colorScheme)
@@ -260,7 +259,7 @@ struct AnalyticsView: View {
                 )
 
                 MetricCardView(
-                    title: "负场场均失分",
+                    title: L10n.tr("analytics.metric.avg_loss", fallback: "负场场均失分"),
                     value: metrics.averageLoss.map { AppFormatters.signedCurrency($0, forceOneDecimal: true) } ?? "—",
                     valueColor: metrics.averageLoss != nil
                         ? AppTheme.negativeColor(scheme: preferences.profitColorScheme, colorScheme: colorScheme)
@@ -276,42 +275,53 @@ struct AnalyticsView: View {
                 return "—"
             }
             switch outcome {
-            case .win: return "当前 \(metrics.currentStreakCount) 连胜"
-            case .loss: return "当前 \(metrics.currentStreakCount) 连负"
-            case .breakeven: return "上场平局"
+            case .win: return L10n.fmt("analytics.streak.win", fallback: "当前 %lld 连胜", metrics.currentStreakCount)
+            case .loss: return L10n.fmt("analytics.streak.loss", fallback: "当前 %lld 连负", metrics.currentStreakCount)
+            case .breakeven: return L10n.tr("analytics.streak.even", fallback: "上场平局")
             }
         }()
 
         return VStack(alignment: .leading, spacing: 10) {
-            Text("进阶洞察")
+            Text(L10n.tr("analytics.section.advanced", fallback: "进阶洞察"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 2)
 
             LazyVGrid(columns: threeColumns, spacing: 10) {
                 MetricCardView(
-                    title: "得失比",
+                    title: L10n.tr("analytics.metric.wl_ratio", fallback: "得失比"),
                     value: AppFormatters.ratio(metrics.profitLossRatio),
-                    subtitle: "均得 / 均失"
+                    subtitle: L10n.tr("analytics.metric.wl_ratio_sub", fallback: "均得 / 均失")
                 )
 
                 MetricCardView(
-                    title: "最长连胜",
-                    value: "\(metrics.longestWinStreak) 场",
+                    title: L10n.tr("analytics.metric.longest_win", fallback: "最长连胜"),
+                    value: L10n.fmt("analytics.metric.sessions_value", fallback: "%lld 场", metrics.longestWinStreak),
                     subtitle: streakSubtitle
                 )
 
                 MetricCardView(
-                    title: "最大回撤",
+                    title: L10n.tr("analytics.metric.max_drawdown", fallback: "最大回撤"),
                     value: metrics.maxDrawdown > 0
                         ? AppFormatters.signedCurrency(-metrics.maxDrawdown)
                         : "0",
-                    subtitle: "峰值至谷底",
+                    subtitle: L10n.tr("analytics.metric.max_drawdown_sub", fallback: "峰值至谷底"),
                     valueColor: metrics.maxDrawdown > 0
                         ? AppTheme.negativeColor(scheme: preferences.profitColorScheme, colorScheme: colorScheme)
                         : .secondary
                 )
             }
         }
+    }
+
+    private func wldSubtitle(metrics: OverviewMetrics, compact: Bool) -> String {
+        if metrics.breakevenSessions > 0 {
+            return compact
+                ? L10n.fmt("analytics.wld.compact_tie", fallback: "%lld胜%lld负%lld平", metrics.winningSessions, metrics.losingSessions, metrics.breakevenSessions)
+                : L10n.fmt("analytics.wld.wide_tie", fallback: "%lld胜 · %lld负 · %lld平", metrics.winningSessions, metrics.losingSessions, metrics.breakevenSessions)
+        }
+        return compact
+            ? L10n.fmt("analytics.wld.compact", fallback: "%lld胜%lld负", metrics.winningSessions, metrics.losingSessions)
+            : L10n.fmt("analytics.wld.wide", fallback: "%lld胜 · %lld负", metrics.winningSessions, metrics.losingSessions)
     }
 }

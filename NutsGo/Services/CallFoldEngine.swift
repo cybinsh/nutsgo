@@ -13,15 +13,15 @@ nonisolated enum CallFoldDecision: String, Equatable, Sendable {
 
     var chineseLabel: String {
         switch self {
-        case .call: return "跟注"
-        case .fold: return "弃牌"
+        case .call: return L10n.tr("callfold.call_label", fallback: "跟分")
+        case .fold: return L10n.tr("callfold.fold_label", fallback: "弃牌")
         }
     }
 
     var tagline: String {
         switch self {
-        case .call: return "果断跟进，相信概率"
-        case .fold: return "冷静退出，稳住节奏"
+        case .call: return L10n.tr("callfold.call_tagline", fallback: "果断跟进，相信概率")
+        case .fold: return L10n.tr("callfold.fold_tagline", fallback: "冷静退出，稳住节奏")
         }
     }
 }

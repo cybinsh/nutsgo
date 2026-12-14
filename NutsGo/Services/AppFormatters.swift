@@ -95,7 +95,14 @@ enum AppFormatters {
         guard parts.count == 2, let year = Int(parts[0]), let month = Int(parts[1]) else {
             return monthKey
         }
-        return "\(year)年\(month)月"
+        switch L10n.activeLanguage.resolvedLanguage {
+        case .zhHans, .zhHant, .ja:
+            return "\(year)年\(month)月"
+        case .ko:
+            return "\(year)년 \(month)월"
+        default:
+            return "\(localizedShortMonth(month)) \(year)"
+        }
     }
 
     static func shortMonthLabel(_ monthKey: String) -> String {
@@ -103,6 +110,35 @@ enum AppFormatters {
         guard parts.count == 2, let month = Int(parts[1]) else {
             return monthKey
         }
-        return "\(month)月"
+        switch L10n.activeLanguage.resolvedLanguage {
+        case .zhHans, .zhHant, .ja:
+            return "\(month)月"
+        case .ko:
+            return "\(month)월"
+        default:
+            return localizedShortMonth(month)
+        }
+    }
+
+    private static func localizedShortMonth(_ month: Int) -> String {
+        guard month >= 1 && month <= 12 else { return "\(month)" }
+        let names: [String]
+        switch L10n.activeLanguage.resolvedLanguage {
+        case .es:
+            names = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+        case .ptBR:
+            names = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+        case .de:
+            names = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"]
+        case .fr:
+            names = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Aoû", "Sep", "Oct", "Nov", "Déc"]
+        case .th:
+            names = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."]
+        case .vi:
+            names = ["Th1", "Th2", "Th3", "Th4", "Th5", "Th6", "Th7", "Th8", "Th9", "Th10", "Th11", "Th12"]
+        default:
+            names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        }
+        return names[month - 1]
     }
 }

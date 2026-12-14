@@ -17,6 +17,8 @@ struct ProfileView: View {
     @State private var pendingImportArchive: AppBackupArchive? = nil
     @State private var statusBanner: String? = nil
     @State private var passcodeSheetMode: PasscodeSheetMode? = nil
+    @State private var showPrivacyPasscodeHelp: Bool = false
+    @State private var showLanguageSheet: Bool = false
 
     private let contactEmail = AppBranding.contactEmail
 
@@ -31,18 +33,32 @@ struct ProfileView: View {
         NavigationStack {
             List {
                 profileSection
+                if !appLock.isDecoyMode {
+                    tipJarSpotlightSection
+                }
                 securitySection(lock: $lock)
                 preferencesSection(prefs: $prefs)
                 dataManagementSection
                 supportSection
             }
             .listStyle(.insetGrouped)
-            .appPageNavigationBar(title: "我的") {
+            .listSectionSpacing(12)
+            .contentMargins(.top, 8, for: .scrollContent)
+            .appPageNavigationBar(title: L10n.tr("tab.profile", fallback: "我的")) {
                 EmptyView()
             }
             .sheet(item: $passcodeSheetMode) { mode in
                 PasscodeSetupSheet(mode: mode) { message in
                     statusBanner = message
+                }
+            }
+            .sheet(isPresented: $showLanguageSheet) {
+                LanguagePickerSheet(selectedLanguage: preferences.language) { newLang in
+                    guard newLang != preferences.language else { return }
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(160))
+                        preferences.language = newLang
+                    }
                 }
             }
             .fileImporter(
@@ -53,7 +69,7 @@ struct ProfileView: View {
                 handleBackupFileSelection(result)
             }
             .confirmationDialog(
-                "选择数据恢复方式",
+                L10n.tr("profile.restore.title", fallback: "选择数据恢复方式"),
                 isPresented: Binding(
                     get: { pendingImportArchive != nil },
                     set: { if !$0 { pendingImportArchive = nil } }
@@ -61,40 +77,51 @@ struct ProfileView: View {
                 titleVisibility: .visible,
                 presenting: pendingImportArchive
             ) { archive in
-                Button("合并导入（保留本机现有数据）") {
+                Button(L10n.tr("profile.restore.merge", fallback: "合并导入（保留本机现有数据）")) {
                     executeRestore(archive: archive, mode: .merge)
                 }
-                Button("覆盖恢复（替换全部本机数据）", role: .destructive) {
+                Button(L10n.tr("profile.restore.replace", fallback: "覆盖恢复（替换全部本机数据）"), role: .destructive) {
                     executeRestore(archive: archive, mode: .replace)
                 }
-                Button("取消", role: .cancel) {
+                Button(L10n.tr("common.cancel", fallback: "取消"), role: .cancel) {
                     pendingImportArchive = nil
                 }
             } message: { archive in
-                Text("备份日期：\(AppFormatters.fullDate(archive.exportedAt))\n包含 \(archive.sessions.count) 场个人战绩、\(archive.settlements.count) 局多人对局。")
+                Text(L10n.fmt(
+                    "profile.restore.msg",
+                    fallback: "备份日期：%@\n包含 %lld 场个人战绩、%lld 局多人对局。",
+                    AppFormatters.fullDate(archive.exportedAt),
+                    archive.sessions.count,
+                    archive.settlements.count
+                ))
             }
-            .alert("确认清除所有数据？", isPresented: $showClearAllConfirmation) {
-                Button("确认清除", role: .destructive) {
+            .alert(L10n.tr("profile.clear.title", fallback: "确认清除所有数据？"), isPresented: $showClearAllConfirmation) {
+                Button(L10n.tr("profile.clear.confirm", fallback: "确认清除"), role: .destructive) {
                     do {
                         try AppBackupService.clearAllData(
                             context: modelContext,
                             preferences: preferences,
                             isDecoyMode: appLock.isDecoyMode
                         )
-                        statusBanner = "已清除所有战绩、多人对局与个人档案数据。"
+                        statusBanner = L10n.tr("profile.clear.done", fallback: "已清除所有战绩、多人对局与个人档案数据。")
                         AppTheme.hapticImpact()
                     } catch {
-                        statusBanner = "清除失败：\(error.localizedDescription)"
+                        statusBanner = L10n.fmt("profile.clear.failed", fallback: "清除失败：%@", error.localizedDescription)
                     }
                 }
-                Button("取消", role: .cancel) {}
+                Button(L10n.tr("common.cancel", fallback: "取消"), role: .cancel) {}
             } message: {
-                Text("将清空本机 \(sessions.count) 场个人战绩、\(settlements.count) 局多人对局及个人档案（隐私密码与偏好设置不受影响）。此操作无法撤销，建议先备份 JSON。")
+                Text(L10n.fmt(
+                    "profile.clear.msg",
+                    fallback: "将清空本机 %lld 场个人战绩、%lld 局多人对局及个人档案（隐私密码与偏好设置不受影响）。此操作无法撤销，建议先备份 JSON。",
+                    sessions.count,
+                    settlements.count
+                ))
             }
         }
     }
 
-    // MARK: - 1. 个人档案
+    // MARK: - 1. 个人档案（精简外露）
 
     private var profileSection: some View {
         Section {
@@ -104,89 +131,184 @@ struct ProfileView: View {
                     settlementCount: settlements.count
                 )
             } label: {
-                HStack(spacing: 14) {
+                HStack(spacing: 12) {
                     ZStack {
                         Circle()
                             .fill(Color.accentColor.opacity(0.14))
-                            .frame(width: 54, height: 54)
+                            .frame(width: 38, height: 38)
 
                         Text(activeProfile.avatar)
-                            .font(.system(size: 28))
+                            .font(.system(size: 20))
                     }
 
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(activeProfile.isConfigured ? activeProfile.displayName : "设置个人档案")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
+                    Text(activeProfile.isConfigured ? activeProfile.displayName : L10n.tr("profile.local_profile", fallback: "个人档案"))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
 
-                        if !activeProfile.trimmedBio.isEmpty {
-                            Text(activeProfile.trimmedBio)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        } else {
-                            Text("本机档案 · 个人战绩 \(sessions.count) 场 · 多人对局 \(settlements.count) 局")
-                                .font(.caption)
-                                .monospacedDigit()
-                                .foregroundStyle(.secondary)
-                        }
-                    }
+                    Spacer(minLength: 8)
+
+                    Text(activeProfile.isConfigured
+                         ? L10n.tr("profile.local_profile", fallback: "个人档案")
+                         : L10n.tr("profile.go_setup", fallback: "去设置"))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
-                .padding(.vertical, 6)
+                .padding(.vertical, 2)
             }
-        } header: {
-            Text("个人档案")
         }
     }
 
-    // MARK: - 2. 安全与隐私
+    // MARK: - 2. 打赏作者（首屏露出）
+
+    private var tipJarSpotlightSection: some View {
+        Section {
+            NavigationLink {
+                TipJarView()
+            } label: {
+                HStack(spacing: 12) {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 11, style: .continuous)
+                            .fill(
+                                LinearGradient(
+                                    colors: [
+                                        Color.orange.opacity(0.24),
+                                        Color.yellow.opacity(0.14)
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                            )
+                            .frame(width: 42, height: 42)
+
+                        Image(systemName: "cup.and.saucer.fill")
+                            .font(.system(size: 19, weight: .semibold))
+                            .foregroundStyle(.orange)
+                    }
+
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 6) {
+                            Text(L10n.tr("tip.nav_title", fallback: "打赏作者"))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.primary)
+
+                            if tipJar.tipCount > 0 {
+                                Text(L10n.fmt("tip.supported_count", fallback: "已支持 %lld 次", tipJar.tipCount))
+                                    .font(.caption2.weight(.semibold))
+                                    .monospacedDigit()
+                                    .foregroundStyle(.orange)
+                                    .padding(.horizontal, 6)
+                                    .padding(.vertical, 2)
+                                    .background(
+                                        Capsule(style: .continuous)
+                                            .fill(Color.orange.opacity(0.16))
+                                    )
+                            }
+                        }
+
+                        Text(L10n.tr("profile.tip_banner_sub", fallback: "独立开发、纯净无广告 · 请作者喝杯咖啡"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+
+                    Spacer(minLength: 4)
+
+                    Text(tipJar.tipCount > 0
+                         ? L10n.tr("profile.tip_cta_again", fallback: "继续支持")
+                         : L10n.tr("profile.tip_cta", fallback: "去支持"))
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.orange)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 4)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(Color.orange.opacity(0.14))
+                        )
+                }
+                .padding(.vertical, 4)
+            }
+        }
+    }
+
+    // MARK: - 3. 安全与隐私
 
     private func securitySection(lock: Bindable<AppLockManager>) -> some View {
         Section {
             if appLock.isPasscodeEnabled {
                 HStack {
-                    Label("隐私密码", systemImage: "lock.fill")
+                    Label(L10n.tr("profile.security.passcode", fallback: "隐私密码"), systemImage: "lock.fill")
                     Spacer()
-                    Text("已开启")
+                    Text(L10n.tr("profile.security.enabled", fallback: "已开启"))
                         .font(.subheadline)
                         .foregroundStyle(.green)
                 }
 
                 if appLock.supportsBiometrics {
                     Toggle(isOn: lock.isBiometricsEnabled) {
-                        Label("使用 \(appLock.biometryTitle) 解锁", systemImage: appLock.biometrySystemImage)
+                        Label(L10n.fmt("profile.security.use_biometrics", fallback: "使用 %@ 解锁", appLock.biometryTitle), systemImage: appLock.biometrySystemImage)
                     }
                 }
 
                 Button {
                     passcodeSheetMode = .change
                 } label: {
-                    Label("修改隐私密码", systemImage: "key.fill")
+                    Label(L10n.tr("passcode.mode.change", fallback: "修改隐私密码"), systemImage: "key.fill")
                 }
 
                 Button {
                     AppTheme.hapticImpact()
                     appLock.lockIfNeeded()
                 } label: {
-                    Label("立即锁定", systemImage: "lock.rotation")
+                    Label(L10n.tr("profile.security.lock_now", fallback: "立即锁定"), systemImage: "lock.rotation")
                 }
 
                 Button(role: .destructive) {
                     passcodeSheetMode = .disable
                 } label: {
-                    Label("关闭隐私密码", systemImage: "lock.open")
+                    Label(L10n.tr("passcode.mode.disable", fallback: "关闭隐私密码"), systemImage: "lock.open")
                 }
             } else {
                 Button {
                     passcodeSheetMode = .enable
                 } label: {
-                    Label("开启 4 位隐私密码", systemImage: "lock.badge.plus")
+                    Label(L10n.tr("profile.security.enable_btn", fallback: "开启 4 位隐私密码"), systemImage: "lock.badge.plus")
                 }
             }
         } header: {
-            Text("安全与隐私")
-        } footer: {
-            Text("开启后，查看「战绩」与「统计」及从后台返回受保护页面时需要验证密码，并在多任务切换视图中自动遮蔽隐私内容。密码仅保存在本机，若遗忘需卸载重装 App。")
+            HStack(spacing: 5) {
+                Text(L10n.tr("profile.section.security", fallback: "安全与隐私"))
+
+                Button {
+                    AppTheme.hapticSelection()
+                    showPrivacyPasscodeHelp = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(3)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L10n.tr("profile.security.help_title", fallback: "隐私密码说明"))
+                .popover(isPresented: $showPrivacyPasscodeHelp, arrowEdge: .top) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L10n.tr("profile.security.help_title", fallback: "隐私密码说明"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+
+                        Text(L10n.tr("profile.security.help_body", fallback: "开启后，查看「记录」与「统计」及从后台返回受保护页面时需要验证密码，并在多任务切换视图中自动遮蔽隐私内容。密码仅保存在本机，若遗忘需卸载重装 App。"))
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .lineSpacing(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(14)
+                    .frame(width: 268, alignment: .leading)
+                    .presentationCompactAdaptation(.popover)
+                }
+            }
+            .textCase(nil)
         }
     }
 
@@ -194,39 +316,58 @@ struct ProfileView: View {
 
     private func preferencesSection(prefs: Bindable<AppPreferences>) -> some View {
         Section {
+            Button {
+                AppTheme.hapticSelection()
+                showLanguageSheet = true
+            } label: {
+                HStack(spacing: 8) {
+                    Text(L10n.tr("profile.pref.language", fallback: "显示语言"))
+                        .foregroundStyle(.primary)
+                    Spacer(minLength: 8)
+                    Text(preferences.language.displayName)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
             HStack(spacing: 12) {
-                Text("外观模式")
+                Text(L10n.tr("profile.pref.appearance", fallback: "外观模式"))
                 Spacer(minLength: 8)
-                Picker("外观模式", selection: prefs.appearanceMode) {
+                Picker(L10n.tr("profile.pref.appearance", fallback: "外观模式"), selection: prefs.appearanceMode) {
                     ForEach(AppAppearanceMode.allCases) { mode in
                         Text(mode.shortTitle).tag(mode)
                     }
                 }
                 .labelsHidden()
                 .pickerStyle(.segmented)
-                .frame(width: 176)
+                .frame(width: 196)
                 .onChange(of: preferences.appearanceMode) { _, _ in
                     AppTheme.hapticSelection()
                 }
             }
 
             HStack(spacing: 12) {
-                Text("积分配色")
+                Text(L10n.tr("profile.pref.color_scheme", fallback: "积分配色"))
                 Spacer(minLength: 8)
-                Picker("积分配色", selection: prefs.profitColorScheme) {
+                Picker(L10n.tr("profile.pref.color_scheme", fallback: "积分配色"), selection: prefs.profitColorScheme) {
                     ForEach(ProfitColorScheme.allCases) { scheme in
                         Text(scheme.shortTitle).tag(scheme)
                     }
                 }
                 .labelsHidden()
                 .pickerStyle(.segmented)
-                .frame(width: 176)
+                .frame(width: 196)
                 .onChange(of: preferences.profitColorScheme) { _, _ in
                     AppTheme.hapticSelection()
                 }
             }
         } header: {
-            Text("偏好设置")
+            Text(L10n.tr("profile.section.preferences", fallback: "偏好设置"))
         }
     }
 
@@ -237,27 +378,27 @@ struct ProfileView: View {
             Button {
                 exportBackupOnDemand()
             } label: {
-                Label("备份全部数据（JSON）", systemImage: "externaldrive.badge.icloud")
+                Label(L10n.tr("profile.data.export", fallback: "备份全部数据（JSON）"), systemImage: "externaldrive.badge.icloud")
             }
 
             Button {
                 showBackupImporter = true
             } label: {
-                Label("从备份恢复数据（JSON）", systemImage: "tray.and.arrow.down")
+                Label(L10n.tr("profile.data.import", fallback: "从备份恢复数据（JSON）"), systemImage: "tray.and.arrow.down")
             }
 
             Button(role: .destructive) {
                 showClearAllConfirmation = true
             } label: {
-                Label("清除所有数据", systemImage: "trash")
+                Label(L10n.tr("profile.data.clear", fallback: "清除所有数据"), systemImage: "trash")
             }
         } header: {
-            Text("数据管理")
+            Text(L10n.tr("profile.section.data", fallback: "数据管理"))
         } footer: {
             if let statusBanner {
                 Text(statusBanner)
             } else {
-                Text("所有数据均保存在本机。JSON 备份包含个人档案、全部战绩与多人对局，可用于离线防丢与换机无损迁移。")
+                Text(L10n.tr("profile.data.footer", fallback: "所有数据均保存在本机。JSON 备份包含个人档案、全部战绩与多人对局，可用于离线防丢与换机无损迁移。"))
             }
         }
     }
@@ -266,43 +407,11 @@ struct ProfileView: View {
 
     private var supportSection: some View {
         Section {
-            if !appLock.isDecoyMode {
-                NavigationLink {
-                    TipJarView()
-                } label: {
-                    HStack(spacing: 8) {
-                        Label {
-                            Text("打赏作者")
-                        } icon: {
-                            Image(systemName: "cup.and.saucer.fill")
-                                .foregroundStyle(.orange)
-                        }
-                        Spacer()
-                        if tipJar.tipCount > 0 {
-                            Text("已支持 \(tipJar.tipCount) 次")
-                                .font(.caption.weight(.semibold))
-                                .monospacedDigit()
-                                .foregroundStyle(.orange)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(
-                                    Capsule(style: .continuous)
-                                        .fill(Color.orange.opacity(0.14))
-                                )
-                        } else {
-                            Text("请喝杯咖啡")
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                }
-            }
-
             NavigationLink {
                 ContactUsView(email: contactEmail)
             } label: {
                 HStack {
-                    Label("联系我们", systemImage: "envelope")
+                    Label(L10n.tr("profile.support.contact", fallback: "联系我们"), systemImage: "envelope")
                     Spacer()
                     Text(contactEmail)
                         .font(.subheadline)
@@ -313,11 +422,11 @@ struct ProfileView: View {
             NavigationLink {
                 PrivacyPolicyView()
             } label: {
-                Label("隐私说明", systemImage: "hand.raised")
+                Label(L10n.tr("profile.support.privacy", fallback: "隐私说明"), systemImage: "hand.raised")
             }
 
             HStack {
-                Label("版本信息", systemImage: "info.circle")
+                Label(L10n.tr("profile.support.version", fallback: "版本信息"), systemImage: "info.circle")
                 Spacer()
                 Text("v\(AppBranding.versionText)")
                     .font(.subheadline)
@@ -325,7 +434,7 @@ struct ProfileView: View {
                     .foregroundStyle(.secondary)
             }
         } header: {
-            Text("支持与反馈")
+            Text(L10n.tr("profile.section.support", fallback: "支持与反馈"))
         }
     }
 
@@ -340,7 +449,7 @@ struct ProfileView: View {
             )
             SystemSharePresenter.present(items: [url])
         } catch {
-            statusBanner = "生成备份失败：\(error.localizedDescription)"
+            statusBanner = L10n.fmt("profile.backup.export_failed", fallback: "生成备份失败：%@", error.localizedDescription)
         }
     }
 
@@ -359,10 +468,10 @@ struct ProfileView: View {
                 let archive = try AppBackupCodec.decode(data)
                 pendingImportArchive = archive
             } catch {
-                statusBanner = "读取备份失败：\(error.localizedDescription)"
+                statusBanner = L10n.fmt("profile.backup.read_failed", fallback: "读取备份失败：%@", error.localizedDescription)
             }
         case .failure(let error):
-            statusBanner = "选择文件失败：\(error.localizedDescription)"
+            statusBanner = L10n.fmt("profile.backup.pick_failed", fallback: "选择文件失败：%@", error.localizedDescription)
         }
     }
 
@@ -379,7 +488,7 @@ struct ProfileView: View {
             statusBanner = summary.message
             AppTheme.hapticImpact()
         } catch {
-            statusBanner = "恢复失败：\(error.localizedDescription)"
+            statusBanner = L10n.fmt("profile.backup.restore_failed", fallback: "恢复失败：%@", error.localizedDescription)
         }
     }
 }
@@ -404,10 +513,10 @@ private struct ContactUsView: View {
                             .foregroundStyle(.blue)
                     }
 
-                    Text("联系我们")
+                    Text(L10n.tr("profile.support.contact", fallback: "联系我们"))
                         .font(.title3.weight(.bold))
 
-                    Text("遇到问题或有新功能建议，欢迎通过以下邮箱联系我：")
+                    Text(L10n.tr("contact.subtitle", fallback: "遇到问题或有新功能建议，欢迎通过以下邮箱联系我："))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -430,7 +539,12 @@ private struct ContactUsView: View {
                     Button {
                         copyEmail()
                     } label: {
-                        Label(didCopyEmail ? "已复制邮箱地址" : "复制邮箱地址", systemImage: didCopyEmail ? "checkmark" : "doc.on.doc")
+                        Label(
+                            didCopyEmail
+                                ? L10n.tr("contact.copied_email", fallback: "已复制邮箱地址")
+                                : L10n.tr("contact.copy_email", fallback: "复制邮箱地址"),
+                            systemImage: didCopyEmail ? "checkmark" : "doc.on.doc"
+                        )
                             .font(.subheadline.weight(.semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 12)
@@ -441,7 +555,7 @@ private struct ContactUsView: View {
                         Button {
                             openURL(mailURL)
                         } label: {
-                            Label("打开邮件发送反馈", systemImage: "paperplane")
+                            Label(L10n.tr("contact.open_mail", fallback: "打开邮件发送反馈"), systemImage: "paperplane")
                                 .font(.subheadline.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 12)
@@ -453,7 +567,7 @@ private struct ContactUsView: View {
             .padding(16)
         }
         .background(AppTheme.groupedBackground)
-        .navigationTitle("联系我们")
+        .navigationTitle(L10n.tr("profile.support.contact", fallback: "联系我们"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -473,34 +587,34 @@ private struct PrivacyPolicyView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 policyBlock(
-                    title: "1. 本地存储，无账号注册",
-                    body: "「\(AppBranding.displayName)」是一款纯本地记录与统计工具。你的个人档案、战绩记录、多人对局及隐私密码均仅保存在你自己的设备本地，不会上传至开发者服务器。"
+                    title: L10n.tr("privacy.p1.title", fallback: "1. 本地存储，无账号注册"),
+                    body: L10n.fmt("privacy.p1.body", fallback: "「%@」是一款纯本地记录与统计工具。你的个人档案、战绩记录、多人对局及隐私密码均仅保存在你自己的设备本地，不会上传至开发者服务器。", AppBranding.displayName)
                 )
 
                 policyBlock(
-                    title: "2. 系统权限说明",
-                    body: "• 面容 ID / 触控 ID：仅在开启隐私密码后用于本机快速解锁，生物特征信息由 Apple 系统安全处理，本应用无法获取。\n• 照片（仅添加权限）：仅在你主动点击保存对局结算长图到相册时使用，本应用不会读取你相册中的任何现有照片。"
+                    title: L10n.tr("privacy.p2.title", fallback: "2. 系统权限说明"),
+                    body: L10n.tr("privacy.p2.body", fallback: "• 面容 ID / 触控 ID：仅在开启隐私密码后用于本机快速解锁，生物特征信息由 Apple 系统安全处理，本应用无法获取。\n• 照片（仅添加权限）：仅在你主动点击保存对局结算长图到相册时使用，本应用不会读取你相册中的任何现有照片。")
                 )
 
                 policyBlock(
-                    title: "3. 数据导出与删除",
-                    body: "你可以随时在「我的 → 数据管理」中导出全量 JSON 备份，或一键清除本机全部战绩、多人对局与个人档案数据。"
+                    title: L10n.tr("privacy.p3.title", fallback: "3. 数据导出与删除"),
+                    body: L10n.tr("privacy.p3.body", fallback: "你可以随时在「我的 → 数据管理」中导出全量 JSON 备份，或一键清除本机全部战绩、多人对局与个人档案数据。")
                 )
 
                 policyBlock(
-                    title: "4. 应用内购买（自愿打赏）",
-                    body: "「打赏作者」采用 Apple 官方 StoreKit 应用内购买完成，交易与支付信息全部由 Apple 处理，本应用不会收集你的银行卡、账单或身份信息。"
+                    title: L10n.tr("privacy.p4.title", fallback: "4. 应用内购买（自愿打赏）"),
+                    body: L10n.tr("privacy.p4.body", fallback: "「打赏作者」采用 Apple 官方 StoreKit 应用内购买完成，交易与支付信息全部由 Apple 处理，本应用不会收集你的银行卡、账单或身份信息。")
                 )
 
                 policyBlock(
-                    title: "5. 联系我们",
-                    body: "如对隐私政策有任何疑问，欢迎发送邮件至 \(AppBranding.contactEmail)。"
+                    title: L10n.tr("privacy.p5.title", fallback: "5. 联系我们"),
+                    body: L10n.fmt("privacy.p5.body", fallback: "如对隐私政策有任何疑问，欢迎发送邮件至 %@。", AppBranding.contactEmail)
                 )
             }
             .padding(16)
         }
         .background(AppTheme.groupedBackground)
-        .navigationTitle("隐私说明")
+        .navigationTitle(L10n.tr("profile.support.privacy", fallback: "隐私说明"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -516,5 +630,70 @@ private struct PrivacyPolicyView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .appCard(padding: 16)
+    }
+}
+
+private struct LanguagePickerSheet: View {
+    let selectedLanguage: AppLanguage
+    let onSelect: (AppLanguage) -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    languageRow(.system)
+                }
+
+                Section(L10n.tr("lang.section.all", fallback: "全部语言")) {
+                    ForEach(AppLanguage.explicitLanguages) { lang in
+                        languageRow(lang)
+                    }
+                }
+            }
+            .listStyle(.insetGrouped)
+            .navigationTitle(L10n.tr("lang.sheet_title", fallback: "选择语言"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(L10n.tr("common.close", fallback: "关闭")) {
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func languageRow(_ language: AppLanguage) -> some View {
+        let isSelected = language == selectedLanguage
+        return Button {
+            AppTheme.hapticSelection()
+            dismiss()
+            onSelect(language)
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(language.displayName)
+                        .font(.body.weight(isSelected ? .semibold : .regular))
+                        .foregroundStyle(.primary)
+                    Text(language.subtitle)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+
+                Spacer(minLength: 8)
+
+                if isSelected {
+                    Image(systemName: "checkmark")
+                        .font(.subheadline.weight(.bold))
+                        .foregroundStyle(Color.accentColor)
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }

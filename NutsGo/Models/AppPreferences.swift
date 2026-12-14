@@ -12,9 +12,9 @@ enum AppAppearanceMode: String, CaseIterable, Identifiable, Codable, Sendable {
 
     var shortTitle: String {
         switch self {
-        case .system: return "系统"
-        case .light: return "浅色"
-        case .dark: return "深色"
+        case .system: return L10n.tr("appearance.system", fallback: "系统")
+        case .light: return L10n.tr("appearance.light", fallback: "浅色")
+        case .dark: return L10n.tr("appearance.dark", fallback: "深色")
         }
     }
 
@@ -39,12 +39,25 @@ enum AppAppearanceMode: String, CaseIterable, Identifiable, Codable, Sendable {
 final class AppPreferences {
     private enum Keys {
         static let localUserProfile = "nutsgo.localUserProfile"
+        static let appLanguage = "nutsgo.appLanguage"
         static let appearanceMode = "nutsgo.appearanceMode"
         static let profitColorScheme = "nutsgo.profitColorScheme"
         static let defaultDurationHours = "nutsgo.defaultDurationHours"
     }
 
     private let defaults: UserDefaults
+
+    var language: AppLanguage {
+        didSet {
+            defaults.set(language.rawValue, forKey: Keys.appLanguage)
+            L10n.activeLanguage = language
+            L10n.applySystemLanguageOverride(language, defaults: defaults)
+        }
+    }
+
+    var resolvedLocale: Locale {
+        language.locale
+    }
 
     var userProfile: LocalUserProfile {
         didSet {
@@ -72,6 +85,13 @@ final class AppPreferences {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
 
+        if let rawLang = defaults.string(forKey: Keys.appLanguage),
+           let lang = AppLanguage(rawValue: rawLang) {
+            self.language = lang
+        } else {
+            self.language = .system
+        }
+
         if let data = defaults.data(forKey: Keys.localUserProfile),
            let decoded = try? JSONDecoder().decode(LocalUserProfile.self, from: data) {
             self.userProfile = decoded
@@ -90,11 +110,12 @@ final class AppPreferences {
            let scheme = ProfitColorScheme(rawValue: raw) {
             self.profitColorScheme = scheme
         } else {
-            self.profitColorScheme = .redUpGreenDown
+            self.profitColorScheme = AppLanguage.defaultUsesRedUp() ? .redUpGreenDown : .greenUpRedDown
         }
 
         let storedDuration = defaults.double(forKey: Keys.defaultDurationHours)
         self.defaultDurationHours = storedDuration > 0 ? storedDuration : 4.0
+        L10n.activeLanguage = self.language
     }
 
     @MainActor

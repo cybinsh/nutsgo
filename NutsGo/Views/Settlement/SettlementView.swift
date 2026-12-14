@@ -36,22 +36,22 @@ struct SettlementListContentView: View {
             }
         }
         .alert(
-            "确认删除这场多人对局？",
+            L10n.tr("settlement_list.delete.title", fallback: "确认删除这场多人对局？"),
             isPresented: Binding(
                 get: { settlementToDelete != nil },
                 set: { if !$0 { settlementToDelete = nil } }
             ),
             presenting: settlementToDelete
         ) { target in
-            Button("删除", role: .destructive) {
+            Button(L10n.tr("common.delete", fallback: "删除"), role: .destructive) {
                 onDeleteSettlement(target)
                 settlementToDelete = nil
             }
-            Button("取消", role: .cancel) {
+            Button(L10n.tr("common.cancel", fallback: "取消"), role: .cancel) {
                 settlementToDelete = nil
             }
         } message: { target in
-            Text("\(target.displayTitle) 的结算记录和本地存档文件将被删除，无法撤销。")
+            Text(L10n.fmt("settlement_list.delete.msg", fallback: "%@ 的结算记录和本地存档文件将被删除，无法撤销。", target.displayTitle))
         }
     }
 
@@ -60,9 +60,9 @@ struct SettlementListContentView: View {
     private var emptyHistoryView: some View {
         ScrollView {
             EmptyStateView(
-                title: "还没有多人对局记录",
-                subtitle: "新建一场多人对局，记录每位玩家的买入手数与带出，总分不平时一键按比例配平并生成最简结算方案。",
-                buttonTitle: "新建多人对局",
+                title: L10n.tr("settlement_list.empty.title", fallback: "还没有多人对局记录"),
+                subtitle: L10n.tr("settlement_list.empty.sub", fallback: "新建一场多人对局，记录每位玩家的买入手数与带出，总分不平时一键按比例配平并生成最简结算方案。"),
+                buttonTitle: L10n.tr("settlement_list.empty.btn", fallback: "记录新 Session"),
                 action: {
                     AppTheme.hapticImpact()
                     onRequestNewSettlement()
@@ -84,7 +84,7 @@ struct SettlementListContentView: View {
                     }
                 } header: {
                     HStack {
-                        Text("\(AppFormatters.monthTitle(group.monthKey)) · \(group.settlements.count) 局")
+                        Text(L10n.fmt("settlement_list.month_header", fallback: "%@ · %lld 局", AppFormatters.monthTitle(group.monthKey), group.settlements.count))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.secondary)
                         Spacer()
@@ -119,7 +119,7 @@ struct SettlementListContentView: View {
         let playerNamesPreview = settlement.sortedPlayers
             .map { $0.name.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
-            .joined(separator: "、")
+            .joined(separator: (L10n.isChinese || L10n.resolvedCode == "ja") ? "、" : ", ")
 
         let barColor: Color = settlement.endedAt == nil
             ? .green
@@ -138,7 +138,7 @@ struct SettlementListContentView: View {
             if settlement.endedAt != nil {
                 return String(format: "%.1fh", max(settlement.durationHours, 0))
             }
-            return "进行中"
+            return L10n.tr("settlement_list.in_progress", fallback: "进行中")
         }()
 
         return Group {
@@ -168,7 +168,9 @@ struct SettlementListContentView: View {
                                 Divider()
                                     .opacity(0.45)
 
-                                Text(playerNamesPreview.isEmpty ? "\(settlement.players.count) 位玩家" : playerNamesPreview)
+                                Text(playerNamesPreview.isEmpty
+                                     ? L10n.fmt("settlement_list.players_count", fallback: "%lld 位玩家", settlement.players.count)
+                                     : playerNamesPreview)
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)
@@ -205,7 +207,9 @@ struct SettlementListContentView: View {
                             .opacity(0.45)
 
                         HStack(alignment: .center, spacing: 8) {
-                            Text(playerNamesPreview.isEmpty ? "\(settlement.players.count) 位玩家" : playerNamesPreview)
+                            Text(playerNamesPreview.isEmpty
+                                 ? L10n.fmt("settlement_list.players_count", fallback: "%lld 位玩家", settlement.players.count)
+                                 : playerNamesPreview)
                                 .font(.caption2)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
@@ -219,7 +223,7 @@ struct SettlementListContentView: View {
                             } label: {
                                 HStack(spacing: 4) {
                                     Image(systemName: "doc.on.doc")
-                                    Text("复制开新局")
+                                    Text(L10n.tr("settlement_list.duplicate", fallback: "复制开新局"))
                                 }
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(Color.accentColor)
@@ -251,7 +255,7 @@ struct SettlementListContentView: View {
                 Button {
                     settlementToDelete = settlement
                 } label: {
-                    Label("删除", systemImage: "trash")
+                    Label(L10n.tr("common.delete", fallback: "删除"), systemImage: "trash")
                 }
                 .tint(.red)
             }
@@ -280,7 +284,7 @@ struct SettlementListContentView: View {
                         .foregroundStyle(.primary)
                         .lineLimit(1)
 
-                    Text("\(summary.playerCount) 人")
+                    Text(L10n.fmt("settlement_list.player_pill", fallback: "%lld 人", summary.playerCount))
                         .font(.caption2.weight(.medium))
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
@@ -342,17 +346,19 @@ struct SettlementListContentView: View {
         let color = statusColor(for: summary)
 
         if summary.playerCount == 0 {
-            text = "待录入"
+            text = L10n.tr("settlement_list.status.pending", fallback: "待录入")
         } else if summary.isSettled {
-            text = summary.hasAdjustments ? "已配平" : "已对齐"
+            text = summary.hasAdjustments
+                ? L10n.tr("settlement_list.status.adjusted", fallback: "已配平")
+                : L10n.tr("settlement_list.status.balanced", fallback: "已对齐")
         } else {
             switch summary.discrepancyState {
             case .shortage(let amount):
-                text = "少 \(AppFormatters.plainCurrency(amount))"
+                text = L10n.fmt("settlement_list.status.short", fallback: "少 %@", AppFormatters.plainCurrency(amount))
             case .surplus(let amount):
-                text = "多 \(AppFormatters.plainCurrency(amount))"
+                text = L10n.fmt("settlement_list.status.surplus", fallback: "多 %@", AppFormatters.plainCurrency(amount))
             case .balanced:
-                text = "已对齐"
+                text = L10n.tr("settlement_list.status.balanced", fallback: "已对齐")
             }
         }
 

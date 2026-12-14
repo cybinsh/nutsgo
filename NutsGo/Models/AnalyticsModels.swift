@@ -7,9 +7,9 @@ enum SessionOutcome: String, CaseIterable, Sendable, Hashable {
 
     var label: String {
         switch self {
-        case .win: return "胜场"
-        case .loss: return "负场"
-        case .breakeven: return "平局"
+        case .win: return L10n.tr("outcome.win", fallback: "胜场")
+        case .loss: return L10n.tr("outcome.loss", fallback: "负场")
+        case .breakeven: return L10n.tr("outcome.breakeven", fallback: "平局")
         }
     }
 }
@@ -22,27 +22,44 @@ enum ProfitColorScheme: String, CaseIterable, Identifiable, Sendable {
 
     var shortTitle: String {
         switch self {
-        case .redUpGreenDown: return "红正绿负"
-        case .greenUpRedDown: return "绿正红负"
+        case .redUpGreenDown: return L10n.tr("color_scheme.red_up", fallback: "红正绿负")
+        case .greenUpRedDown: return L10n.tr("color_scheme.green_up", fallback: "绿正红负")
         }
     }
 }
 
 enum AnalyticsTimeRange: String, CaseIterable, Identifiable, Sendable {
-    case all = "全部"
-    case last3Months = "近3月"
-    case last6Months = "近6月"
-    case thisYear = "今年"
+    case all = "all"
+    case last3Months = "last_3_months"
+    case last6Months = "last_6_months"
+    case thisYear = "this_year"
 
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all: return L10n.tr("time_range.all", fallback: "全部")
+        case .last3Months: return L10n.tr("time_range.3m", fallback: "近3月")
+        case .last6Months: return L10n.tr("time_range.6m", fallback: "近6月")
+        case .thisYear: return L10n.tr("time_range.ytd", fallback: "今年")
+        }
+    }
 }
 
 enum OverviewChartWindow: String, CaseIterable, Identifiable, Sendable {
-    case all = "全部"
-    case last3Months = "近3月"
-    case last10Sessions = "近10场"
+    case all = "all"
+    case last3Months = "last_3_months"
+    case last10Sessions = "last_10_sessions"
 
     var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .all: return L10n.tr("chart_window.all", fallback: "全部")
+        case .last3Months: return L10n.tr("chart_window.3m", fallback: "近3月")
+        case .last10Sessions: return L10n.tr("chart_window.10s", fallback: "近10场")
+        }
+    }
 }
 
 struct SessionRecord: Identifiable, Hashable, Sendable {

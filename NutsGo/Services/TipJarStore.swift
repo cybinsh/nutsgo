@@ -26,37 +26,37 @@ enum TipTier: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .coffee: return "请喝一杯咖啡"
-        case .milkTea: return "请喝一杯奶茶"
-        case .meal: return "请吃一顿简餐"
-        case .feast: return "超级支持者赞助"
+        case .coffee: return L10n.tr("tip.tier.coffee.title", fallback: "请喝一杯咖啡")
+        case .milkTea: return L10n.tr("tip.tier.milktea.title", fallback: "请喝一杯奶茶")
+        case .meal: return L10n.tr("tip.tier.meal.title", fallback: "请吃一顿简餐")
+        case .feast: return L10n.tr("tip.tier.feast.title", fallback: "超级支持者赞助")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .coffee: return "给深夜写代码的作者续一口清醒 buff"
-        case .milkTea: return "支持持续打磨更好用的记录与统计体验"
-        case .meal: return "感谢认可，让独立开发更有动力长期更新"
-        case .feast: return "致敬慷慨支持，陪你一起把工具越做越好"
+        case .coffee: return L10n.tr("tip.tier.coffee.sub", fallback: "给深夜写代码的作者续一口清醒 buff")
+        case .milkTea: return L10n.tr("tip.tier.milktea.sub", fallback: "支持持续打磨更好用的记录与统计体验")
+        case .meal: return L10n.tr("tip.tier.meal.sub", fallback: "感谢认可，让独立开发更有动力长期更新")
+        case .feast: return L10n.tr("tip.tier.feast.sub", fallback: "致敬慷慨支持，陪你一起把工具越做越好")
         }
     }
 
     var isRecommended: Bool {
-        self == .milkTea
+        self == .coffee
     }
 
     var thankYouMessage: String {
         let appName = AppBranding.displayName
         switch self {
         case .coffee:
-            return "咖啡已收到！精神百倍继续迭代「\(appName)」，祝你和朋友们玩得开心 ☕️"
+            return L10n.fmt("tip.tier.coffee.thanks", fallback: "咖啡已收到！精神百倍继续迭代「%@」，祝你和朋友们玩得开心 ☕️", appName)
         case .milkTea:
-            return "奶茶已续上！感谢你的慷慨支持，祝你每次聚会都状态在线 🧋"
+            return L10n.tr("tip.tier.milktea.thanks", fallback: "奶茶已续上！感谢你的慷慨支持，祝你每次聚会都状态在线 🧋")
         case .meal:
-            return "简餐安排上了！非常感谢你的认可，我们会继续认真打磨每一个细节 🍔"
+            return L10n.tr("tip.tier.meal.thanks", fallback: "简餐安排上了！非常感谢你的认可，我们会继续认真打磨每一个细节 🍔")
         case .feast:
-            return "超级支持已收到！由衷感谢你的慷慨鼓励，祝你生活愉快、好运连连 🥂"
+            return L10n.tr("tip.tier.feast.thanks", fallback: "超级支持已收到！由衷感谢你的慷慨鼓励，祝你生活愉快、好运连连 🥂")
         }
     }
 }
@@ -175,19 +175,19 @@ final class TipJarStore {
             }
             productsByID = map
             if map.isEmpty {
-                loadState = .unavailable("暂未获取到 App Store 打赏商品，请稍后再试。")
+                loadState = .unavailable(L10n.tr("tip.error.no_products", fallback: "暂未获取到 App Store 打赏商品，请稍后再试。"))
             } else {
                 loadState = .loaded
             }
         } catch {
-            loadState = .unavailable("无法连接 App Store，请检查网络后重试。")
+            loadState = .unavailable(L10n.tr("tip.error.network", fallback: "无法连接 App Store，请检查网络后重试。"))
         }
     }
 
     func purchase(_ tier: TipTier) async {
         guard purchasingTier == nil else { return }
         guard let product = productsByID[tier.productID] else {
-            alertMessage = "商品信息尚未加载完成，请稍后重试。"
+            alertMessage = L10n.tr("tip.error.not_loaded", fallback: "商品信息尚未加载完成，请稍后重试。")
             return
         }
 
@@ -203,14 +203,14 @@ final class TipJarStore {
             case .userCancelled:
                 break
             case .pending:
-                alertMessage = "订单已提交，等待家长或系统确认完成后生效。"
+                alertMessage = L10n.tr("tip.error.pending", fallback: "订单已提交，等待家长或系统确认完成后生效。")
             @unknown default:
                 break
             }
         } catch StoreError.failedVerification {
-            alertMessage = "未能通过 Apple 交易校验，请稍后重试。"
+            alertMessage = L10n.tr("tip.error.verification", fallback: "未能通过 Apple 交易校验，请稍后重试。")
         } catch {
-            alertMessage = "支付未能完成：\(error.localizedDescription)"
+            alertMessage = L10n.fmt("tip.error.purchase_failed", fallback: "支付未能完成：%@", error.localizedDescription)
         }
     }
 

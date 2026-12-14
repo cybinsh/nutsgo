@@ -25,6 +25,9 @@ enum MockSeedData {
 
         let latestGameEnd = referenceDate
         let latestGameStart = referenceDate.addingTimeInterval(-4.0 * 3600)
+        let isZh = L10n.isChinese
+        let loc1 = isZh ? "望京老地方" : "Home Table"
+        let loc2 = isZh ? "三里屯好友局" : "Friday Club"
 
         // 1. Personal Sessions (3 weekly sessions, wins & losses within ±1000)
         let sessionWeek1 = GameSession(
@@ -32,8 +35,8 @@ enum MockSeedData {
             createdAt: twoWeeksAgo.addingTimeInterval(20 * 3600),
             durationHours: 3.5,
             netProfit: 660,
-            location: "望京老地方",
-            notes: "翻后控制底池节奏不错，顶两对打满价值"
+            location: loc1,
+            notes: isZh ? "翻后控制底池节奏不错，顶两对打满价值" : "Good pot control postflop, extracted full value with top two pair"
         )
 
         let sessionWeek2 = GameSession(
@@ -41,8 +44,8 @@ enum MockSeedData {
             createdAt: oneWeekAgo.addingTimeInterval(20.5 * 3600),
             durationHours: 3.0,
             netProfit: -420,
-            location: "三里屯好友局",
-            notes: "两次顶对撞暗三，河牌应该更果断弃牌"
+            location: loc2,
+            notes: isZh ? "两次顶对撞暗三，河牌应该更果断弃牌" : "Top pair ran into sets twice, should fold faster on river"
         )
 
         let sessionWeek3 = GameSession(
@@ -50,8 +53,8 @@ enum MockSeedData {
             createdAt: latestGameStart,
             durationHours: 4.0,
             netProfit: 520,
-            location: "望京老地方",
-            notes: "全员结算同步（6人局）"
+            location: loc1,
+            notes: isZh ? "全员结算同步（6人局）" : "Synced from 6-player table summary"
         )
 
         context.insert(sessionWeek1)
@@ -63,22 +66,22 @@ enum MockSeedData {
         let settlement = GameSettlement(
             date: today,
             createdAt: latestGameStart,
-            location: "望京老地方",
+            location: loc1,
             defaultBuyIn: 200,
             durationHours: 4.0,
             endedAt: latestGameEnd,
-            notes: "周末常规 6 人局",
+            notes: isZh ? "周末常规 6 人局" : "Weekend 6-Max session",
             syncedSessionID: sessionWeek3.id
         )
         context.insert(settlement)
 
         let mockPlayers: [(name: String, buyIn: Double, cashOut: Double, isMe: Bool)] = [
-            ("我", 400, 920, true),       // 2手, +520
-            ("老K", 400, 1180, false),    // 2手, +780
-            ("阿飞", 200, 360, false),    // 1手, +160
-            ("大白", 400, 240, false),    // 2手, -160
-            ("小七", 600, 120, false),    // 3手, -480
-            ("九叔", 1000, 180, false)    // 5手, -820
+            (isZh ? "我" : "Me", 400, 920, true),
+            (isZh ? "老K" : "Alex", 400, 1180, false),
+            (isZh ? "阿飞" : "Sam", 200, 360, false),
+            (isZh ? "大白" : "Max", 400, 240, false),
+            (isZh ? "小七" : "Leo", 600, 120, false),
+            (isZh ? "九叔" : "Chris", 1000, 180, false)
         ]
 
         for (index, item) in mockPlayers.enumerated() {

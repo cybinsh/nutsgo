@@ -87,7 +87,9 @@ struct CallFoldView: View {
             }
             .buttonStyle(.plain)
             .disabled(isSpinning)
-            .accessibilityLabel(currentRoll.map { "结果 \($0.decision.title)，再次点击重新决策" } ?? "点击开始 Call 或 Fold 决策")
+            .accessibilityLabel(currentRoll.map {
+                L10n.fmt("callfold.result_a11y", fallback: "结果 %@，再次点击重新决策", $0.decision.title)
+            } ?? L10n.tr("callfold.idle_a11y", fallback: "点击开始 Call 或 Fold 决策"))
         }
         .frame(maxWidth: .infinity)
         .frame(height: 296)
@@ -155,7 +157,7 @@ struct CallFoldView: View {
                     .font(.system(.title2, design: .rounded, weight: .bold))
                     .foregroundStyle(.primary)
 
-                Text("轻触卡片或下方按钮\n随机给出决策参考")
+                Text(L10n.tr("callfold.idle_hint", fallback: "轻触卡片或下方按钮\n随机给出决策参考"))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -177,7 +179,7 @@ struct CallFoldView: View {
                     .foregroundStyle(.purple)
             }
 
-            Text("决策中…")
+            Text(L10n.tr("callfold.rolling", fallback: "决策中…"))
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
         }
@@ -213,7 +215,7 @@ struct CallFoldView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
-            Text("随机数 \(roll.rolledNumber) · Call \(roll.callPercentage)%")
+            Text(L10n.fmt("callfold.roll_badge", fallback: "随机数 %lld · Call %lld%%", roll.rolledNumber, roll.callPercentage))
                 .font(.caption2.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(color)
@@ -236,7 +238,9 @@ struct CallFoldView: View {
             HStack(spacing: 8) {
                 Image(systemName: isSpinning ? "arrow.triangle.2.circlepath" : "sparkles")
                     .font(.headline)
-                Text(isSpinning ? "决策翻转中…" : (currentRoll == nil ? "开始决策" : "再来一次"))
+                Text(isSpinning
+                     ? L10n.tr("callfold.btn_flipping", fallback: "决策翻转中…")
+                     : (currentRoll == nil ? L10n.tr("callfold.btn_start", fallback: "开始决策") : L10n.tr("callfold.btn_again", fallback: "再来一次")))
                     .font(.headline.weight(.semibold))
             }
             .foregroundStyle(.white)
@@ -257,7 +261,7 @@ struct CallFoldView: View {
     private var frequencyCard: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("概率权重")
+                Text(L10n.tr("callfold.weight_header", fallback: "概率权重"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
 
@@ -327,13 +331,13 @@ struct CallFoldView: View {
     private var historyCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("最近记录（\(history.count)）")
+                Text(L10n.fmt("callfold.recent_header", fallback: "最近记录（%lld）", history.count))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
 
                 Spacer()
 
-                Button("清空") {
+                Button(L10n.tr("common.clear", fallback: "清空")) {
                     AppTheme.hapticSelection()
                     withAnimation(.easeInOut(duration: 0.2)) {
                         history.removeAll()

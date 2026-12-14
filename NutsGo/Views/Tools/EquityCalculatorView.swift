@@ -13,15 +13,15 @@ private enum EquitySlot: Int, CaseIterable, Hashable {
 
     var displayName: String {
         switch self {
-        case .p1First: return "P1 手牌 1"
-        case .p1Second: return "P1 手牌 2"
-        case .p2First: return "P2 手牌 1"
-        case .p2Second: return "P2 手牌 2"
-        case .flop1: return "翻牌 1"
-        case .flop2: return "翻牌 2"
-        case .flop3: return "翻牌 3"
-        case .turn: return "转牌"
-        case .river: return "河牌"
+        case .p1First: return L10n.tr("equity.slot.p1_1", fallback: "P1 手牌 1")
+        case .p1Second: return L10n.tr("equity.slot.p1_2", fallback: "P1 手牌 2")
+        case .p2First: return L10n.tr("equity.slot.p2_1", fallback: "P2 手牌 1")
+        case .p2Second: return L10n.tr("equity.slot.p2_2", fallback: "P2 手牌 2")
+        case .flop1: return L10n.tr("equity.slot.flop1", fallback: "翻牌 1")
+        case .flop2: return L10n.tr("equity.slot.flop2", fallback: "翻牌 2")
+        case .flop3: return L10n.tr("equity.slot.flop3", fallback: "翻牌 3")
+        case .turn: return L10n.tr("equity.slot.turn", fallback: "转牌")
+        case .river: return L10n.tr("equity.slot.river", fallback: "河牌")
         }
     }
 
@@ -77,7 +77,7 @@ struct EquityCalculatorView: View {
             cardPickerDock
         }
         .background(AppTheme.groupedBackground)
-        .navigationTitle("胜率计算")
+        .navigationTitle(L10n.tr("home.tool.equity.title", fallback: "胜率计算"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .task(id: calculationKey) {
@@ -190,7 +190,9 @@ struct EquityCalculatorView: View {
                         ProgressView()
                             .controlSize(.mini)
                     } else if let result {
-                        Text(result.isExact ? "精确 · \(result.samples) 局" : "模拟 · \(result.samples / 1000)k 次")
+                        Text(result.isExact
+                             ? L10n.fmt("equity.exact_samples", fallback: "精确 · %lld 局", result.samples)
+                             : L10n.fmt("equity.sim_samples", fallback: "模拟 · %lldk 次", result.samples / 1000))
                             .font(.caption2.weight(.medium))
                             .monospacedDigit()
                             .foregroundStyle(.secondary)
@@ -201,7 +203,7 @@ struct EquityCalculatorView: View {
                                     .fill(AppTheme.tertiaryBackground)
                             )
                     } else {
-                        Text("选满双方手牌自动计算")
+                        Text(L10n.tr("equity.hint_select_cards", fallback: "选满双方手牌自动计算"))
                             .font(.caption2)
                             .foregroundStyle(.tertiary)
                     }
@@ -229,11 +231,11 @@ struct EquityCalculatorView: View {
                 .frame(height: 7)
 
                 HStack {
-                    Text("赢 \(formattedPercent(result?.p1WinRate))")
+                    Text(L10n.fmt("equity.win_pct", fallback: "赢 %@", formattedPercent(result?.p1WinRate)))
                     Spacer()
-                    Text("平 \(formattedPercent(result?.tieRate))")
+                    Text(L10n.fmt("equity.tie_pct", fallback: "平 %@", formattedPercent(result?.tieRate)))
                     Spacer()
-                    Text("赢 \(formattedPercent(result?.p2WinRate))")
+                    Text(L10n.fmt("equity.win_pct", fallback: "赢 %@", formattedPercent(result?.p2WinRate)))
                 }
                 .font(.caption2.weight(.medium))
                 .monospacedDigit()
@@ -244,7 +246,7 @@ struct EquityCalculatorView: View {
     }
 
     private var leadBadge: some View {
-        Text("领先")
+        Text(L10n.tr("equity.leading", fallback: "领先"))
             .font(.system(size: 10, weight: .bold, design: .rounded))
             .foregroundStyle(.green)
             .padding(.horizontal, 6)
@@ -260,7 +262,7 @@ struct EquityCalculatorView: View {
     private var communityCardsCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("公共牌")
+                Text(L10n.tr("equity.board", fallback: "公共牌"))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
 
@@ -284,11 +286,11 @@ struct EquityCalculatorView: View {
 
     private var boardStageLabel: String {
         switch boardCards.count {
-        case 0: return "翻前"
-        case 3: return "翻牌圈"
-        case 4: return "转牌圈"
-        case 5: return "河牌圈"
-        default: return "已选 \(boardCards.count) 张"
+        case 0: return L10n.tr("equity.stage.preflop", fallback: "翻前")
+        case 3: return L10n.tr("equity.stage.flop", fallback: "翻牌圈")
+        case 4: return L10n.tr("equity.stage.turn", fallback: "转牌圈")
+        case 5: return L10n.tr("equity.stage.river", fallback: "河牌圈")
+        default: return L10n.fmt("equity.stage.selected", fallback: "已选 %lld 张", boardCards.count)
         }
     }
 
@@ -367,7 +369,7 @@ struct EquityCalculatorView: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(card.map { "\(slot.displayName) \($0.suit.symbol)\($0.rank.shortLabel)" } ?? "\(slot.displayName) 空")
+        .accessibilityLabel(card.map { "\(slot.displayName) \($0.suit.symbol)\($0.rank.shortLabel)" } ?? L10n.fmt("equity.slot_empty_a11y", fallback: "%@ 空", slot.displayName))
     }
 
     // MARK: - 3. Minimalist 4-Suit Tinted Keyboard Dock
@@ -396,7 +398,7 @@ struct EquityCalculatorView: View {
                     AppTheme.hapticSelection()
                     deleteCard()
                 } label: {
-                    Label("删除", systemImage: "delete.left")
+                    Label(L10n.tr("common.delete", fallback: "删除"), systemImage: "delete.left")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(hasAnyCard ? Color.red : Color.secondary)
                         .padding(.horizontal, 10)
@@ -413,7 +415,7 @@ struct EquityCalculatorView: View {
                     AppTheme.hapticImpact()
                     resetAll()
                 } label: {
-                    Label("重置", systemImage: "arrow.counterclockwise")
+                    Label(L10n.tr("common.reset", fallback: "重置"), systemImage: "arrow.counterclockwise")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(hasAnyCard ? Color.primary : Color.secondary)
                         .padding(.horizontal, 10)

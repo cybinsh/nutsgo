@@ -121,14 +121,26 @@ struct BackupRestoreSummary: Equatable, Sendable {
         case .merge:
             let skippedTotal = skippedSessions + skippedSettlements
             if importedSessions == 0 && importedSettlements == 0 && !restoredProfile {
-                return "备份中的数据本机均已存在，未新增重复记录。"
+                return L10n.tr("backup.restore.merge_none", fallback: "备份中的数据本机均已存在，未新增重复记录。")
             }
             if skippedTotal > 0 {
-                return "合并完成：新增 \(importedSessions) 场个人战绩、\(importedSettlements) 局多人对局（跳过 \(skippedTotal) 条已存在记录）。"
+                return L10n.fmt(
+                    "backup.restore.merge_skipped",
+                    fallback: "合并完成：新增 %lld 场个人战绩、%lld 局多人对局（跳过 %lld 条已存在记录）。",
+                    importedSessions, importedSettlements, skippedTotal
+                )
             }
-            return "合并完成：新增 \(importedSessions) 场个人战绩、\(importedSettlements) 局多人对局。"
+            return L10n.fmt(
+                "backup.restore.merge_done",
+                fallback: "合并完成：新增 %lld 场个人战绩、%lld 局多人对局。",
+                importedSessions, importedSettlements
+            )
         case .replace:
-            return "已完整恢复 \(importedSessions) 场个人战绩与 \(importedSettlements) 局多人对局。"
+            return L10n.fmt(
+                "backup.restore.replace_done",
+                fallback: "已完整恢复 %lld 场个人战绩与 %lld 局多人对局。",
+                importedSessions, importedSettlements
+            )
         }
     }
 }
@@ -140,9 +152,17 @@ enum AppBackupError: Error, LocalizedError, Equatable, Sendable {
     var errorDescription: String? {
         switch self {
         case .unsupportedVersion(let version):
-            return "备份文件版本（v\(version)）高于当前 App 支持的版本，请更新 App 后再导入。"
+            return L10n.fmt(
+                "backup.error.unsupported_version",
+                fallback: "备份文件版本（v%lld）高于当前 App 支持的版本，请更新 App 后再导入。",
+                version
+            )
         case .invalidFormat:
-            return "文件不是有效的\(AppBackupArchive.defaultAppDisplayName) JSON 备份文件，请检查后重试。"
+            return L10n.fmt(
+                "backup.error.invalid_format",
+                fallback: "文件不是有效的 %@ JSON 备份文件，请检查后重试。",
+                AppBackupArchive.defaultAppDisplayName
+            )
         }
     }
 }
@@ -220,8 +240,14 @@ enum AppBackupCodec {
         dateStamp: String
     ) throws -> URL {
         let data = try encode(archive)
+        let fileName = L10n.fmt(
+            "backup.file_name",
+            fallback: "%@全量备份-%@.json",
+            AppBackupArchive.defaultAppDisplayName,
+            dateStamp
+        )
         let url = FileManager.default.temporaryDirectory
-            .appendingPathComponent("\(AppBackupArchive.defaultAppDisplayName)全量备份-\(dateStamp).json")
+            .appendingPathComponent(fileName)
         try data.write(to: url, options: .atomic)
         return url
     }

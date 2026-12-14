@@ -12,7 +12,7 @@ struct LocationBreakdownCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("按地点分析")
+            Text(L10n.tr("analytics.location.title", fallback: "按地点分析"))
                 .font(.headline)
 
             VStack(spacing: 14) {
@@ -30,7 +30,7 @@ struct LocationBreakdownCard: View {
                                 .font(.subheadline.weight(.semibold))
                                 .foregroundStyle(.primary)
 
-                            Text("\(item.sessionCount)场 · \(AppFormatters.winRate(item.winRate))")
+                            Text(L10n.fmt("analytics.location.meta", fallback: "%lld场 · %@", item.sessionCount, AppFormatters.winRate(item.winRate)))
                                 .font(.caption)
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)

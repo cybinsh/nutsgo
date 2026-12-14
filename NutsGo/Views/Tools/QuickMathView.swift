@@ -13,13 +13,15 @@ struct QuickMathView: View {
     @State private var potAmountText: String = "200"
     @State private var betAmountText: String = "100"
 
-    private let quickOutsPresets: [(label: String, outs: Int)] = [
-        ("4 卡顺", 4),
-        ("8 两头顺", 8),
-        ("9 买花", 9),
-        ("12 花+卡顺", 12),
-        ("15 超级听牌", 15)
-    ]
+    private var quickOutsPresets: [(label: String, outs: Int)] {
+        [
+            (L10n.tr("quickmath.preset.4", fallback: "4 卡顺"), 4),
+            (L10n.tr("quickmath.preset.8", fallback: "8 两头顺"), 8),
+            (L10n.tr("quickmath.preset.9", fallback: "9 买花"), 9),
+            (L10n.tr("quickmath.preset.12", fallback: "12 花+卡顺"), 12),
+            (L10n.tr("quickmath.preset.15", fallback: "15 超级听牌"), 15)
+        ]
+    }
 
     private var parsedPot: Double {
         max(Double(potAmountText.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 200, 1)
@@ -38,7 +40,7 @@ struct QuickMathView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("速算分类", selection: Binding(
+            Picker(L10n.tr("quickmath.cat_picker", fallback: "速算分类"), selection: Binding(
                 get: { selectedCategory },
                 set: { newValue in
                     withAnimation(.snappy(duration: 0.24)) {
@@ -47,7 +49,7 @@ struct QuickMathView: View {
                 }
             )) {
                 ForEach(QuickMathCategory.allCases) { category in
-                    Text(category.rawValue).tag(category)
+                    Text(category.title).tag(category)
                 }
             }
             .pickerStyle(.segmented)
@@ -76,7 +78,7 @@ struct QuickMathView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(AppTheme.groupedBackground)
-        .navigationTitle("概率速算")
+        .navigationTitle(L10n.tr("home.tool.quickmath.title", fallback: "概率速算"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -101,32 +103,32 @@ struct QuickMathView: View {
         flopHitsBarChartCard
 
         probabilitySectionCard(
-            title: "口袋对",
+            title: L10n.tr("quickmath.section.pocket_pairs", fallback: "口袋对"),
             items: QuickMathEngine.pocketPairFlopItems
         )
 
         probabilitySectionCard(
-            title: "非对子 / 同花 / 发牌",
+            title: L10n.tr("quickmath.section.non_pair", fallback: "非对子 / 同花 / 发牌"),
             items: QuickMathEngine.nonPairAndPreflopItems
         )
     }
 
     private var flopHitsBarChartCard: some View {
         let chartItems: [(label: String, pct: Double, accent: Bool)] = [
-            ("翻牌中Set", QuickMathEngine.hitAtLeastOne(targetCards: 2, drawCount: 3, deckSize: 50) * 100, true),
-            ("河牌中Set", QuickMathEngine.hitAtLeastOne(targetCards: 2, drawCount: 5, deckSize: 50) * 100, true),
-            ("KK见A", QuickMathEngine.hitAtLeastOne(targetCards: 4, drawCount: 3, deckSize: 50) * 100, false),
-            ("AK中对", QuickMathEngine.hitAtLeastOne(targetCards: 6, drawCount: 3, deckSize: 50) * 100, false),
-            ("QQ见AK", QuickMathEngine.hitAtLeastOne(targetCards: 8, drawCount: 3, deckSize: 50) * 100, false),
-            ("JJ见AKQ", QuickMathEngine.hitAtLeastOne(targetCards: 12, drawCount: 3, deckSize: 50) * 100, false)
+            (L10n.tr("quickmath.chart.set_flop", fallback: "翻牌中Set"), QuickMathEngine.hitAtLeastOne(targetCards: 2, drawCount: 3, deckSize: 50) * 100, true),
+            (L10n.tr("quickmath.chart.set_river", fallback: "河牌中Set"), QuickMathEngine.hitAtLeastOne(targetCards: 2, drawCount: 5, deckSize: 50) * 100, true),
+            (L10n.tr("quickmath.chart.kk_a", fallback: "KK见A"), QuickMathEngine.hitAtLeastOne(targetCards: 4, drawCount: 3, deckSize: 50) * 100, false),
+            (L10n.tr("quickmath.chart.ak_pair", fallback: "AK中对"), QuickMathEngine.hitAtLeastOne(targetCards: 6, drawCount: 3, deckSize: 50) * 100, false),
+            (L10n.tr("quickmath.chart.qq_ak", fallback: "QQ见AK"), QuickMathEngine.hitAtLeastOne(targetCards: 8, drawCount: 3, deckSize: 50) * 100, false),
+            (L10n.tr("quickmath.chart.jj_akq", fallback: "JJ见AKQ"), QuickMathEngine.hitAtLeastOne(targetCards: 12, drawCount: 3, deckSize: 50) * 100, false)
         ]
 
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("翻牌概率一览")
+                Text(L10n.tr("quickmath.chart.flop_overview", fallback: "翻牌概率一览"))
                     .font(.headline)
                 Spacer()
-                Text("精确组合")
+                Text(L10n.tr("quickmath.chart.exact_combos", fallback: "精确组合"))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
@@ -138,7 +140,8 @@ struct QuickMathView: View {
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(.primary)
                             .lineLimit(1)
-                            .frame(width: 64, alignment: .trailing)
+                            .minimumScaleFactor(0.8)
+                            .frame(width: 72, alignment: .trailing)
 
                         GeometryReader { geo in
                             ZStack(alignment: .leading) {
@@ -219,17 +222,17 @@ struct QuickMathView: View {
 
         // Compact Draw Table
         VStack(alignment: .leading, spacing: 10) {
-            Text("常见听牌")
+            Text(L10n.tr("quickmath.draws.header", fallback: "常见听牌"))
                 .font(.headline)
 
             HStack(spacing: 6) {
-                Text("听牌")
+                Text(L10n.tr("quickmath.draws.col_draw", fallback: "听牌"))
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text("Outs")
                     .frame(width: 36, alignment: .trailing)
-                Text("转牌")
+                Text(L10n.tr("quickmath.draws.col_turn", fallback: "转牌"))
                     .frame(width: 50, alignment: .trailing)
-                Text("河牌")
+                Text(L10n.tr("quickmath.draws.col_river", fallback: "河牌"))
                     .frame(width: 54, alignment: .trailing)
             }
             .font(.caption2.weight(.semibold))
@@ -281,7 +284,7 @@ struct QuickMathView: View {
 
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Outs 速算")
+                Text(L10n.tr("quickmath.outs.calc_title", fallback: "Outs 速算"))
                     .font(.headline)
                 Spacer()
                 Text("\(selectedOuts) Outs")
@@ -332,16 +335,16 @@ struct QuickMathView: View {
             // Dual Ring Gauges
             HStack(spacing: 12) {
                 ringGaugeCard(
-                    title: "翻牌 → 河牌",
+                    title: L10n.tr("quickmath.outs.flop_to_river", fallback: "翻牌 → 河牌"),
                     probability: calc.flopToRiver,
-                    subline: "4x 估 \(formatPercent(calc.ruleOf4Estimate))",
+                    subline: L10n.fmt("quickmath.outs.rule4", fallback: "4x 估 %@", formatPercent(calc.ruleOf4Estimate)),
                     color: Color.accentColor
                 )
 
                 ringGaugeCard(
-                    title: "转牌 → 河牌",
+                    title: L10n.tr("quickmath.outs.turn_to_river", fallback: "转牌 → 河牌"),
                     probability: calc.turnToRiver,
-                    subline: "2x 估 \(formatPercent(calc.ruleOf2Estimate))",
+                    subline: L10n.fmt("quickmath.outs.rule2", fallback: "2x 估 %@", formatPercent(calc.ruleOf2Estimate)),
                     color: .orange
                 )
             }
@@ -399,12 +402,12 @@ struct QuickMathView: View {
         aaEquityChartCard
 
         matchupGroupCard(
-            title: "AA 对阵",
+            title: L10n.tr("quickmath.matchup.section_aa", fallback: "AA 对阵"),
             items: QuickMathEngine.aaMatchups
         )
 
         matchupGroupCard(
-            title: "高频翻前全下",
+            title: L10n.tr("quickmath.matchup.section_classic", fallback: "高频翻前对抗"),
             items: QuickMathEngine.classicMatchups
         )
     }
@@ -414,19 +417,19 @@ struct QuickMathView: View {
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("AA 胜率对比")
+                Text(L10n.tr("quickmath.matchup.aa_chart_title", fallback: "AA 胜率对比"))
                     .font(.headline)
                 Spacer()
-                Text("76s 最抗 AA")
+                Text(L10n.tr("quickmath.matchup.aa_chart_note", fallback: "76s 最抗 AA"))
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(.orange)
             }
 
             Chart(sortedAA) { item in
                 BarMark(
-                    x: .value("对手", item.villainHand),
-                    yStart: .value("基准", 65),
-                    yEnd: .value("胜率", item.heroEquity * 100)
+                    x: .value(L10n.tr("chart.axis.opponent", fallback: "对手"), item.villainHand),
+                    yStart: .value(L10n.tr("chart.axis.baseline", fallback: "基准"), 65),
+                    yEnd: .value(L10n.tr("chart.axis.equity", fallback: "胜率"), item.heroEquity * 100)
                 )
                 .foregroundStyle(
                     item.villainHand == "76s"
@@ -530,7 +533,7 @@ struct QuickMathView: View {
         // Pot Sizing -> Breakeven Equity Curve
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("下注尺度 → 所需胜率")
+                Text(L10n.tr("quickmath.pot.curve_title", fallback: "下分尺度 → 所需胜率"))
                     .font(.headline)
                 Spacer()
                 Text("16.7% ~ 40%")
@@ -542,9 +545,9 @@ struct QuickMathView: View {
             Chart {
                 ForEach(potCurveData) { point in
                     AreaMark(
-                        x: .value("尺度", point.multiplier),
-                        yStart: .value("起点", 10),
-                        yEnd: .value("胜率", point.requiredEquity)
+                        x: .value(L10n.tr("chart.axis.sizing", fallback: "尺度"), point.multiplier),
+                        yStart: .value(L10n.tr("chart.axis.baseline", fallback: "基准"), 10),
+                        yEnd: .value(L10n.tr("chart.axis.equity", fallback: "胜率"), point.requiredEquity)
                     )
                     .foregroundStyle(
                         LinearGradient(
@@ -556,8 +559,8 @@ struct QuickMathView: View {
                     .interpolationMethod(.catmullRom)
 
                     LineMark(
-                        x: .value("尺度", point.multiplier),
-                        y: .value("胜率", point.requiredEquity)
+                        x: .value(L10n.tr("chart.axis.sizing", fallback: "尺度"), point.multiplier),
+                        y: .value(L10n.tr("chart.axis.equity", fallback: "胜率"), point.requiredEquity)
                     )
                     .foregroundStyle(Color.accentColor)
                     .lineStyle(StrokeStyle(lineWidth: 2.2))
@@ -565,8 +568,8 @@ struct QuickMathView: View {
                 }
 
                 PointMark(
-                    x: .value("当前", currentMultiplier),
-                    y: .value("胜率", calc.requiredEquity * 100)
+                    x: .value(L10n.tr("chart.axis.current", fallback: "当前"), currentMultiplier),
+                    y: .value(L10n.tr("chart.axis.equity", fallback: "胜率"), calc.requiredEquity * 100)
                 )
                 .foregroundStyle(.orange)
                 .symbolSize(56)
@@ -602,7 +605,7 @@ struct QuickMathView: View {
         .appCard(padding: 16)
 
         VStack(alignment: .leading, spacing: 10) {
-            Text("尺度速查")
+            Text(L10n.tr("quickmath.pot.benchmarks_title", fallback: "尺度速查"))
                 .font(.headline)
 
             VStack(spacing: 0) {
@@ -638,7 +641,7 @@ struct QuickMathView: View {
 
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("跟注赔率速算")
+                Text(L10n.tr("quickmath.pot.calc_title", fallback: "跟分赔率速算"))
                     .font(.headline)
                 Spacer()
                 Text(String(format: "%.1f : 1", calc.oddsToOne))
@@ -649,7 +652,7 @@ struct QuickMathView: View {
 
             HStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("底池")
+                    Text(L10n.tr("quickmath.pot.pot_label", fallback: "底池"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     TextField("200", text: $potAmountText)
@@ -665,7 +668,7 @@ struct QuickMathView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("对手下注")
+                    Text(L10n.tr("quickmath.pot.bet_label", fallback: "对手下分"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     TextField("100", text: $betAmountText)
@@ -724,29 +727,29 @@ struct QuickMathView: View {
                 .frame(height: 8)
 
                 HStack {
-                    legendDot(title: "原池", color: .secondary.opacity(0.5))
-                    legendDot(title: "对手下注", color: .orange)
-                    legendDot(title: "你的跟注（\(formatPercent(calc.requiredEquity))）", color: Color.accentColor)
+                    legendDot(title: L10n.tr("quickmath.pot.legend_pot", fallback: "原池"), color: .secondary.opacity(0.5))
+                    legendDot(title: L10n.tr("quickmath.pot.legend_bet", fallback: "对手下分"), color: .orange)
+                    legendDot(title: L10n.fmt("quickmath.pot.legend_call", fallback: "你的跟分（%@）", formatPercent(calc.requiredEquity)), color: Color.accentColor)
                     Spacer()
                 }
             }
 
             HStack(spacing: 0) {
                 potResultColumn(
-                    title: "最低胜率",
+                    title: L10n.tr("quickmath.pot.res_equity", fallback: "最低胜率"),
                     value: formatPercent(calc.requiredEquity),
                     color: Color.accentColor
                 )
                 Divider().frame(height: 32)
                 potResultColumn(
-                    title: "底池赔率",
+                    title: L10n.tr("quickmath.pot.res_odds", fallback: "底池赔率"),
                     value: String(format: "%.1f : 1", calc.oddsToOne),
                     color: .primary
                 )
                 Divider().frame(height: 32)
                 potResultColumn(
-                    title: "最少 Outs",
-                    value: "翻\(calc.minFlopOuts) / 转\(calc.minTurnOuts)",
+                    title: L10n.tr("quickmath.pot.res_outs", fallback: "最少 Outs"),
+                    value: L10n.fmt("quickmath.pot.res_outs_val", fallback: "翻%lld / 转%lld", calc.minFlopOuts, calc.minTurnOuts),
                     color: .orange
                 )
             }

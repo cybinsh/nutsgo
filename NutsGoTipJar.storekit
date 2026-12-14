@@ -1,160 +1,336 @@
 {
-  "appPolicies" : {
-    "eula" : "",
-    "policies" : [
+  "appPolicies": {
+    "eula": "",
+    "policies": [
       {
-        "locale" : "en_US",
-        "policyText" : "",
-        "policyURL" : ""
+        "locale": "en_US",
+        "policyText": "",
+        "policyURL": ""
       }
     ]
   },
-  "identifier" : "A3F8E92C-4B17-4D01-9E55-82F9C1B7D401",
-  "nonRenewingSubscriptions" : [
-
-  ],
-  "products" : [
+  "identifier": "A3F8E92C-4B17-4D01-9E55-82F9C1B7D401",
+  "nonRenewingSubscriptions": [],
+  "products": [
     {
-      "displayPrice" : "6.00",
-      "familyShareable" : false,
-      "internalID" : "6701000001",
-      "localizations" : [
+      "displayPrice": "6.00",
+      "familyShareable": false,
+      "internalID": "6701000001",
+      "localizations": [
         {
-          "description" : "请作者喝一杯咖啡，支持独立开发持续维护。",
-          "displayName" : "请喝一杯咖啡",
-          "locale" : "zh_CN"
+          "description": "请作者喝一杯咖啡，支持独立开发持续维护。",
+          "displayName": "请喝一杯咖啡",
+          "locale": "zh_CN"
         },
         {
-          "description" : "Buy the indie developer a coffee.",
-          "displayName" : "Buy a Coffee",
-          "locale" : "en_US"
+          "description": "請作者喝一杯咖啡，支持獨立開發持續維護。",
+          "displayName": "請喝一杯咖啡",
+          "locale": "zh_TW"
+        },
+        {
+          "description": "Buy the indie developer a coffee.",
+          "displayName": "Buy a Coffee",
+          "locale": "en_US"
+        },
+        {
+          "description": "個人開発の継続をコーヒー1杯で応援します。",
+          "displayName": "コーヒーを1杯おごる",
+          "locale": "ja_JP"
+        },
+        {
+          "description": "인디 개발자의 지속적인 업데이트를 응원합니다.",
+          "displayName": "커피 한 잔 후원",
+          "locale": "ko_KR"
+        },
+        {
+          "description": "สนับสนุนนักพัฒนาอิสระด้วยกาแฟสักแก้ว",
+          "displayName": "เลี้ยงกาแฟสักแก้ว",
+          "locale": "th_TH"
+        },
+        {
+          "description": "Ủng hộ nhà phát triển độc lập một ly cà phê.",
+          "displayName": "Mời một ly cà phê",
+          "locale": "vi_VN"
+        },
+        {
+          "description": "Invita a un café al desarrollador independiente.",
+          "displayName": "Invitar a un café",
+          "locale": "es_ES"
+        },
+        {
+          "description": "Pague um café para apoiar o desenvolvedor indie.",
+          "displayName": "Pagar um café",
+          "locale": "pt_BR"
+        },
+        {
+          "description": "Spendiere dem Indie-Entwickler einen Kaffee.",
+          "displayName": "Einen Kaffee spendieren",
+          "locale": "de_DE"
+        },
+        {
+          "description": "Offrez un café au développeur indépendant.",
+          "displayName": "Offrir un café",
+          "locale": "fr_FR"
         }
       ],
-      "productID" : "com.chenyibo.nutsgo.tip.coffee",
-      "referenceName" : "Tip Coffee",
-      "type" : "Consumable"
+      "productID": "com.chenyibo.nutsgo.tip.coffee",
+      "referenceName": "Tip Coffee",
+      "type": "Consumable"
     },
     {
-      "displayPrice" : "18.00",
-      "familyShareable" : false,
-      "internalID" : "6701000002",
-      "localizations" : [
+      "displayPrice": "18.00",
+      "familyShareable": false,
+      "internalID": "6701000002",
+      "localizations": [
         {
-          "description" : "请作者喝一杯奶茶，支持持续打磨更好用的体验。",
-          "displayName" : "请喝一杯奶茶",
-          "locale" : "zh_CN"
+          "description": "请作者喝一杯奶茶，支持持续打磨更好用的体验。",
+          "displayName": "请喝一杯奶茶",
+          "locale": "zh_CN"
         },
         {
-          "description" : "Buy the indie developer a milk tea.",
-          "displayName" : "Buy a Milk Tea",
-          "locale" : "en_US"
+          "description": "請作者喝一杯奶茶，支持持續打磨更好用的體驗。",
+          "displayName": "請喝一杯奶茶",
+          "locale": "zh_TW"
+        },
+        {
+          "description": "Buy the indie developer a milk tea.",
+          "displayName": "Buy a Milk Tea",
+          "locale": "en_US"
+        },
+        {
+          "description": "より快適な記録・統計体験の改善を応援します。",
+          "displayName": "ミルクティーをおごる",
+          "locale": "ja_JP"
+        },
+        {
+          "description": "더 나은 기록과 통계 경험을 응원합니다.",
+          "displayName": "밀크티 한 잔 후원",
+          "locale": "ko_KR"
+        },
+        {
+          "description": "สนับสนุนการพัฒนาประสบการณ์ที่ดียิ่งขึ้น",
+          "displayName": "เลี้ยงชานมสักแก้ว",
+          "locale": "th_TH"
+        },
+        {
+          "description": "Ủng hộ việc hoàn thiện trải nghiệm ghi chép và thống kê.",
+          "displayName": "Mời một ly trà sữa",
+          "locale": "vi_VN"
+        },
+        {
+          "description": "Apoya la mejora continua de la app.",
+          "displayName": "Invitar a un té con leche",
+          "locale": "es_ES"
+        },
+        {
+          "description": "Apoie o aprimoramento contínuo do app.",
+          "displayName": "Pagar um chá com leite",
+          "locale": "pt_BR"
+        },
+        {
+          "description": "Unterstütze laufende Verbesserungen der App.",
+          "displayName": "Einen Milchtee spendieren",
+          "locale": "de_DE"
+        },
+        {
+          "description": "Soutenez l'amélioration continue de l'application.",
+          "displayName": "Offrir un thé au lait",
+          "locale": "fr_FR"
         }
       ],
-      "productID" : "com.chenyibo.nutsgo.tip.milktea",
-      "referenceName" : "Tip Milk Tea",
-      "type" : "Consumable"
+      "productID": "com.chenyibo.nutsgo.tip.milktea",
+      "referenceName": "Tip Milk Tea",
+      "type": "Consumable"
     },
     {
-      "displayPrice" : "38.00",
-      "familyShareable" : false,
-      "internalID" : "6701000003",
-      "localizations" : [
+      "displayPrice": "38.00",
+      "familyShareable": false,
+      "internalID": "6701000003",
+      "localizations": [
         {
-          "description" : "请作者吃一顿简餐，感谢支持长期更新。",
-          "displayName" : "请吃一顿简餐",
-          "locale" : "zh_CN"
+          "description": "请作者吃一顿简餐，感谢支持长期更新。",
+          "displayName": "请吃一顿简餐",
+          "locale": "zh_CN"
         },
         {
-          "description" : "Treat the indie developer to a nice meal.",
-          "displayName" : "Treat a Meal",
-          "locale" : "en_US"
+          "description": "請作者吃一頓簡餐，感謝支持長期更新。",
+          "displayName": "請吃一頓簡餐",
+          "locale": "zh_TW"
+        },
+        {
+          "description": "Treat the indie developer to a nice meal.",
+          "displayName": "Treat a Meal",
+          "locale": "en_US"
+        },
+        {
+          "description": "長期的なアップデートを応援します。",
+          "displayName": "ランチをごちそうする",
+          "locale": "ja_JP"
+        },
+        {
+          "description": "장기적인 업데이트와 기능 개선을 응원합니다.",
+          "displayName": "식사 한 끼 후원",
+          "locale": "ko_KR"
+        },
+        {
+          "description": "ขอบคุณที่สนับสนุนการอัปเดตระยะยาว",
+          "displayName": "เลี้ยงอาหารสักมื้อ",
+          "locale": "th_TH"
+        },
+        {
+          "description": "Cảm ơn bạn đã ủng hộ cập nhật lâu dài.",
+          "displayName": "Mời một bữa ăn",
+          "locale": "vi_VN"
+        },
+        {
+          "description": "Invita a una comida al desarrollador independiente.",
+          "displayName": "Invitar a una comida",
+          "locale": "es_ES"
+        },
+        {
+          "description": "Pague uma refeição para apoiar atualizações contínuas.",
+          "displayName": "Pagar uma refeição",
+          "locale": "pt_BR"
+        },
+        {
+          "description": "Unterstütze langfristige Updates mit einer Mahlzeit.",
+          "displayName": "Eine Mahlzeit spendieren",
+          "locale": "de_DE"
+        },
+        {
+          "description": "Offrez un repas pour soutenir les mises à jour durables.",
+          "displayName": "Offrir un repas",
+          "locale": "fr_FR"
         }
       ],
-      "productID" : "com.chenyibo.nutsgo.tip.meal",
-      "referenceName" : "Tip Meal",
-      "type" : "Consumable"
+      "productID": "com.chenyibo.nutsgo.tip.meal",
+      "referenceName": "Tip Meal",
+      "type": "Consumable"
     },
     {
-      "displayPrice" : "68.00",
-      "familyShareable" : false,
-      "internalID" : "6701000004",
-      "localizations" : [
+      "displayPrice": "68.00",
+      "familyShareable": false,
+      "internalID": "6701000004",
+      "localizations": [
         {
-          "description" : "请作者吃一顿大餐，感谢对独立开发的慷慨支持。",
-          "displayName" : "超级支持者赞助",
-          "locale" : "zh_CN"
+          "description": "请作者吃一顿大餐，感谢对独立开发的慷慨支持。",
+          "displayName": "超级支持者赞助",
+          "locale": "zh_CN"
         },
         {
-          "description" : "Treat the indie developer to a generous feast.",
-          "displayName" : "Super Supporter Tip",
-          "locale" : "en_US"
+          "description": "請作者吃一頓大餐，感謝對獨立開發的慷慨支持。",
+          "displayName": "超級支持者贊助",
+          "locale": "zh_TW"
+        },
+        {
+          "description": "Treat the indie developer to a generous feast.",
+          "displayName": "Super Supporter Tip",
+          "locale": "en_US"
+        },
+        {
+          "description": "個人開発への手厚いご支援に心より感謝します。",
+          "displayName": "スーパーサポーター",
+          "locale": "ja_JP"
+        },
+        {
+          "description": "인디 개발에 보내주신 큰 응원에 감사드립니다.",
+          "displayName": "슈퍼 서포터 후원",
+          "locale": "ko_KR"
+        },
+        {
+          "description": "ขอบคุณสำหรับการสนับสนุนนักพัฒนาอิสระอย่างเต็มที่",
+          "displayName": "ผู้สนับสนุนพิเศษ",
+          "locale": "th_TH"
+        },
+        {
+          "description": "Chân thành cảm ơn sự ủng hộ hào phóng của bạn.",
+          "displayName": "Nhà tài trợ siêu cấp",
+          "locale": "vi_VN"
+        },
+        {
+          "description": "Generoso apoyo al desarrollo independiente.",
+          "displayName": "Súper colaborador",
+          "locale": "es_ES"
+        },
+        {
+          "description": "Apoio generoso ao desenvolvimento independente.",
+          "displayName": "Super Apoiador",
+          "locale": "pt_BR"
+        },
+        {
+          "description": "Großzügige Unterstützung für die Indie-Entwicklung.",
+          "displayName": "Super-Unterstützer",
+          "locale": "de_DE"
+        },
+        {
+          "description": "Soutien généreux au développement indépendant.",
+          "displayName": "Super Supporter",
+          "locale": "fr_FR"
         }
       ],
-      "productID" : "com.chenyibo.nutsgo.tip.feast",
-      "referenceName" : "Tip Feast",
-      "type" : "Consumable"
+      "productID": "com.chenyibo.nutsgo.tip.feast",
+      "referenceName": "Tip Feast",
+      "type": "Consumable"
     }
   ],
-  "settings" : {
-    "_applicationInternalID" : "6701000000",
-    "_developerTeamID" : "",
-    "_failTransactionsEnabled" : false,
-    "_lastSynchronizedDate" : 787300000,
-    "_locale" : "zh_CN",
-    "_storefront" : "CHN",
-    "_storeKitErrors" : [
+  "settings": {
+    "_applicationInternalID": "6701000000",
+    "_developerTeamID": "",
+    "_failTransactionsEnabled": false,
+    "_lastSynchronizedDate": 787300000,
+    "_locale": "zh_CN",
+    "_storefront": "CHN",
+    "_storeKitErrors": [
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Load Products"
+        "current": null,
+        "enabled": false,
+        "name": "Load Products"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Purchase"
+        "current": null,
+        "enabled": false,
+        "name": "Purchase"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Verification"
+        "current": null,
+        "enabled": false,
+        "name": "Verification"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "App Store Sync"
+        "current": null,
+        "enabled": false,
+        "name": "App Store Sync"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Subscription Status"
+        "current": null,
+        "enabled": false,
+        "name": "Subscription Status"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "App Transaction"
+        "current": null,
+        "enabled": false,
+        "name": "App Transaction"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Manage Subscriptions Service"
+        "current": null,
+        "enabled": false,
+        "name": "Manage Subscriptions Service"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Refund Request"
+        "current": null,
+        "enabled": false,
+        "name": "Refund Request"
       },
       {
-        "current" : null,
-        "enabled" : false,
-        "name" : "Offer Code Redeem"
+        "current": null,
+        "enabled": false,
+        "name": "Offer Code Redeem"
       }
     ]
   },
-  "subscriptionGroups" : [
-
-  ],
-  "version" : {
-    "major" : 4,
-    "minor" : 0
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
   }
 }

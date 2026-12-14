@@ -180,7 +180,7 @@ enum SessionAnalyticsEngine {
     static func locationSummaries(for sessions: [SessionRecord]) -> [LocationSummary] {
         let grouped = Dictionary(grouping: sessions) { session -> String in
             let trimmed = session.location.trimmingCharacters(in: .whitespacesAndNewlines)
-            return trimmed.isEmpty ? "其他" : trimmed
+            return trimmed.isEmpty ? L10n.tr("common.other", fallback: "其他") : trimmed
         }
         return grouped.map { location, items in
             let count = items.count
@@ -210,7 +210,12 @@ enum SessionAnalyticsEngine {
                 counts[trimmed, default: 0] += 1
             }
         }
-        let defaults = ["活动室", "朋友家", "俱乐部", "其他"]
+        let defaults = [
+            L10n.tr("location.default.lounge", fallback: "活动室"),
+            L10n.tr("location.default.home", fallback: "朋友家"),
+            L10n.tr("location.default.club", fallback: "俱乐部"),
+            L10n.tr("common.other", fallback: "其他")
+        ]
         for loc in defaults where counts[loc] == nil {
             counts[loc] = 0
         }

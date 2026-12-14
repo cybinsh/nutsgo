@@ -65,19 +65,19 @@ struct SessionDetailView: View {
             .padding(.vertical, 12)
         }
         .background(AppTheme.groupedBackground)
-        .navigationTitle("战绩详情")
+        .navigationTitle(L10n.tr("session_detail.nav_title", fallback: "战绩详情"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text("战绩详情")
+                Text(L10n.tr("session_detail.nav_title", fallback: "战绩详情"))
                     .font(.headline.weight(.semibold))
                     .foregroundStyle(.primary)
             }
 
             ToolbarItem(placement: .topBarTrailing) {
-                Button("编辑") {
+                Button(L10n.tr("common.edit", fallback: "编辑")) {
                     AppTheme.hapticImpact()
                     onEdit()
                 }
@@ -111,7 +111,7 @@ struct SessionDetailView: View {
                 .monospacedDigit()
                 .foregroundStyle(profitColor)
 
-            Label(record.location.isEmpty ? "其他" : record.location, systemImage: "mappin.and.ellipse")
+            Label(record.location.isEmpty ? L10n.tr("common.other", fallback: "其他") : record.location, systemImage: "mappin.and.ellipse")
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(.primary)
         }
@@ -122,13 +122,13 @@ struct SessionDetailView: View {
     private var metricsGrid: some View {
         LazyVGrid(columns: columns, spacing: 12) {
             MetricCardView(
-                title: "本场时均",
+                title: L10n.tr("session_detail.hourly", fallback: "本场时均"),
                 value: AppFormatters.signedHourly(record.hourlyRate),
                 valueColor: profitColor
             )
 
             MetricCardView(
-                title: "对局时长",
+                title: L10n.tr("session_detail.duration", fallback: "对局时长"),
                 value: AppFormatters.hours(record.durationHours)
             )
         }
@@ -143,17 +143,17 @@ struct SessionDetailView: View {
 
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("历史累计上下文")
+                Text(L10n.tr("session_detail.cum_header", fallback: "历史累计上下文"))
                     .font(.headline)
                 Spacer()
-                Text("第 \(point.index) 场")
+                Text(L10n.fmt("common.session_ordinal", fallback: "第 %lld 场", point.index))
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.secondary)
             }
 
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("截至本场累计净分")
+                    Text(L10n.tr("session_detail.cum_net", fallback: "截至本场累计净分"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text(AppFormatters.signedCurrency(point.cumulativeProfit))
@@ -164,7 +164,7 @@ struct SessionDetailView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text("累计时长 · 累计时均")
+                    Text(L10n.tr("session_detail.cum_hours_hourly", fallback: "累计时长 · 累计时均"))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     Text("\(AppFormatters.hours(point.cumulativeHours)) · \(AppFormatters.signedHourly(point.cumulativeHourlyRate))")
@@ -179,12 +179,12 @@ struct SessionDetailView: View {
 
     private var notesCard: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("复盘备注")
+            Text(L10n.tr("session_detail.notes_header", fallback: "复盘备注"))
                 .font(.headline)
 
             let trimmed = record.notes.trimmingCharacters(in: .whitespacesAndNewlines)
             if trimmed.isEmpty {
-                Text("暂无备注，点击右上角「编辑」可补充本场关键节点或复盘心得。")
+                Text(L10n.tr("session_detail.notes_empty", fallback: "暂无备注，点击右上角「编辑」可补充本场关键节点或复盘心得。"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
@@ -212,9 +212,9 @@ struct SessionDetailView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("本局全员战况")
+                    Text(L10n.tr("session_detail.table_standings", fallback: "本局全员战况"))
                         .font(.headline)
-                    Text("\(summary.playerCount) 人局 · 总初始分 \(AppFormatters.plainCurrency(summary.totalBuyIn))")
+                    Text(L10n.fmt("session_detail.table_meta", fallback: "%lld 人局 · 总初始分 %@", summary.playerCount, AppFormatters.plainCurrency(summary.totalBuyIn)))
                         .font(.caption)
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
@@ -223,7 +223,7 @@ struct SessionDetailView: View {
                 Spacer()
 
                 if summary.hasAdjustments {
-                    Text("已按比例配平")
+                    Text(L10n.tr("settlement.status.balanced_adj", fallback: "已按比例配平"))
                         .font(.caption2.weight(.semibold))
                         .foregroundStyle(.green)
                         .padding(.horizontal, 8)
@@ -256,7 +256,7 @@ struct SessionDetailView: View {
                                     .lineLimit(1)
 
                                 if player.isMe {
-                                    Text("我")
+                                    Text(L10n.tr("common.me", fallback: "我"))
                                         .font(.caption2.weight(.bold))
                                         .foregroundStyle(.white)
                                         .padding(.horizontal, 6)
@@ -268,7 +268,7 @@ struct SessionDetailView: View {
                                 }
                             }
 
-                            Text("起 \(AppFormatters.plainCurrency(player.buyIn)) · 终 \(AppFormatters.plainCurrency(player.cashOut))")
+                            Text(L10n.fmt("session_detail.player_in_out", fallback: "起 %@ · 终 %@", AppFormatters.plainCurrency(player.buyIn), AppFormatters.plainCurrency(player.cashOut)))
                                 .font(.caption2)
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
@@ -283,7 +283,7 @@ struct SessionDetailView: View {
                                 .foregroundStyle(playerColor)
 
                             if player.hasAdjustment {
-                                Text("原\(AppFormatters.signedCurrency(player.rawNet)) 配\(AppFormatters.signedCurrency(player.adjustment))")
+                                Text(L10n.fmt("session_detail.player_raw_adj", fallback: "原%@ 配%@", AppFormatters.signedCurrency(player.rawNet), AppFormatters.signedCurrency(player.adjustment)))
                                     .font(.system(size: 10, design: .rounded))
                                     .monospacedDigit()
                                     .foregroundStyle(.secondary)
@@ -302,7 +302,7 @@ struct SessionDetailView: View {
             if !transfers.isEmpty {
                 Divider()
 
-                DisclosureGroup("最简结算明细（\(transfers.count) 笔）", isExpanded: $showTransfers) {
+                DisclosureGroup(L10n.fmt("session_detail.transfers_disclosure", fallback: "最简结算明细（%lld 笔）", transfers.count), isExpanded: $showTransfers) {
                     VStack(spacing: 0) {
                         ForEach(Array(transfers.enumerated()), id: \.element.id) { index, transfer in
                             HStack(spacing: 8) {
