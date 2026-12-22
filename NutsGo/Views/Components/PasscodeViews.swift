@@ -147,6 +147,7 @@ enum PasscodeSheetMode: String, Identifiable {
     case enable
     case change
     case disable
+    case verifyBackup
 
     var id: String { rawValue }
 
@@ -155,13 +156,14 @@ enum PasscodeSheetMode: String, Identifiable {
         case .enable: return L10n.tr("passcode.mode.enable", fallback: "设置隐私密码")
         case .change: return L10n.tr("passcode.mode.change", fallback: "修改隐私密码")
         case .disable: return L10n.tr("passcode.mode.disable", fallback: "关闭隐私密码")
+        case .verifyBackup: return L10n.tr("passcode.mode.verify_backup", fallback: "验证隐私密码")
         }
     }
 }
 
 struct PasscodeSetupSheet: View {
     let mode: PasscodeSheetMode
-    let onCompleted: (String) -> Void
+    let onCompleted: (String?) -> Void
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppLockManager.self) private var appLock
@@ -182,9 +184,14 @@ struct PasscodeSetupSheet: View {
     private var promptText: String {
         switch step {
         case .verifyCurrent:
-            return mode == .disable
-                ? L10n.tr("passcode.prompt.verify_disable", fallback: "请输入当前密码以关闭隐私锁")
-                : L10n.tr("passcode.prompt.verify_current", fallback: "请先验证当前 4 位隐私密码")
+            switch mode {
+            case .disable:
+                return L10n.tr("passcode.prompt.verify_disable", fallback: "请输入当前密码以关闭隐私锁")
+            case .verifyBackup:
+                return L10n.tr("passcode.prompt.verify_backup", fallback: "请输入当前 4 位隐私密码以备份数据")
+            case .change, .enable:
+                return L10n.tr("passcode.prompt.verify_current", fallback: "请先验证当前 4 位隐私密码")
+            }
         case .enterNew:
             return mode == .change
                 ? L10n.tr("passcode.prompt.enter_change", fallback: "请输入新的 4 位隐私密码")
@@ -240,7 +247,7 @@ struct PasscodeSetupSheet: View {
                 switch mode {
                 case .enable:
                     step = .enterNew
-                case .change, .disable:
+                case .change, .disable, .verifyBackup:
                     step = .verifyCurrent
                 }
             }
@@ -260,11 +267,15 @@ struct PasscodeSetupSheet: View {
         case .verifyCurrent:
             if appLock.verifyPasscode(pin) {
                 AppTheme.hapticImpact()
-                if mode == .disable {
+                switch mode {
+                case .disable:
                     appLock.disablePasscode()
                     onCompleted(L10n.tr("passcode.done.disabled", fallback: "已关闭隐私密码。"))
                     dismiss()
-                } else {
+                case .verifyBackup:
+                    onCompleted(nil)
+                    dismiss()
+                case .change, .enable:
                     enteredPin = ""
                     step = .enterNew
                 }

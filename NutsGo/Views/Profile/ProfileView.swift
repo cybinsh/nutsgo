@@ -17,6 +17,7 @@ struct ProfileView: View {
     @State private var pendingImportArchive: AppBackupArchive? = nil
     @State private var statusBanner: String? = nil
     @State private var passcodeSheetMode: PasscodeSheetMode? = nil
+    @State private var pendingBackupExportAfterAuth: Bool = false
     @State private var showPrivacyPasscodeHelp: Bool = false
     @State private var showLanguageSheet: Bool = false
 
@@ -45,9 +46,13 @@ struct ProfileView: View {
             .appPageNavigationBar(title: L10n.tr("tab.profile", fallback: "我的")) {
                 EmptyView()
             }
-            .sheet(item: $passcodeSheetMode) { mode in
+            .sheet(item: $passcodeSheetMode, onDismiss: handlePasscodeSheetDismissed) { mode in
                 PasscodeSetupSheet(mode: mode) { message in
-                    statusBanner = message
+                    if mode == .verifyBackup {
+                        pendingBackupExportAfterAuth = true
+                    } else if let message {
+                        statusBanner = message
+                    }
                 }
             }
             .sheet(isPresented: $showLanguageSheet) {
@@ -373,7 +378,7 @@ struct ProfileView: View {
     private var dataManagementSection: some View {
         Section {
             Button {
-                exportBackupOnDemand()
+                requestBackupExport()
             } label: {
                 Label(L10n.tr("profile.data.export", fallback: "备份全部数据（JSON）"), systemImage: "externaldrive.badge.icloud")
             }
@@ -436,6 +441,21 @@ struct ProfileView: View {
     }
 
     // MARK: - Helpers
+
+    private func requestBackupExport() {
+        if appLock.isPasscodeEnabled {
+            pendingBackupExportAfterAuth = false
+            passcodeSheetMode = .verifyBackup
+        } else {
+            exportBackupOnDemand()
+        }
+    }
+
+    private func handlePasscodeSheetDismissed() {
+        guard pendingBackupExportAfterAuth else { return }
+        pendingBackupExportAfterAuth = false
+        exportBackupOnDemand()
+    }
 
     private func exportBackupOnDemand() {
         do {
