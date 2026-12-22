@@ -41,26 +41,25 @@ func testAppLockLifecycle() {
 
     manager.lockIfNeeded()
     assertTrue(!manager.isUnlocked, "App locks when lockIfNeeded called")
-    assertTrue(!manager.isDecoyMode, "Lock resets decoy mode")
     assertTrue(!manager.unlock(with: "9999"), "Wrong PIN does not unlock")
     assertTrue(!manager.isUnlocked, "Still locked after wrong PIN")
 
-    // Decoy passcode "1234" enters empty-data mode without matching real passcode verification
-    assertTrue(!manager.verifyPasscode("1234"), "Decoy PIN does not verify as real passcode")
-    assertTrue(manager.unlock(with: "1234"), "Decoy PIN 1234 unlocks into empty-data mode")
-    assertTrue(manager.isUnlocked, "Unlocked after decoy PIN")
-    assertTrue(manager.isDecoyMode, "Decoy mode active after 1234")
+    // "1234" is not a special bypass or decoy passcode; it is rejected like any other wrong PIN
+    assertTrue(!manager.verifyPasscode("1234"), "1234 does not verify when another passcode is set")
+    assertTrue(!manager.unlock(with: "1234"), "1234 does not unlock when another passcode is set")
+    assertTrue(!manager.isUnlocked, "Still locked after 1234")
 
-    // Locking again exits decoy mode; real PIN unlocks normal mode
-    manager.lockIfNeeded()
-    assertTrue(!manager.isUnlocked, "Locks again after decoy session")
-    assertTrue(!manager.isDecoyMode, "Decoy mode cleared on lock")
-    assertTrue(manager.unlock(with: "1986"), "Correct PIN unlocks normal mode")
+    // Real PIN unlocks normally
+    assertTrue(manager.unlock(with: "1986"), "Correct PIN unlocks")
     assertTrue(manager.isUnlocked, "Unlocked after correct PIN")
-    assertTrue(!manager.isDecoyMode, "Normal mode active after real PIN")
+
+    // "1234" can be set and verified as a normal passcode
+    manager.setPasscode("1234")
+    assertTrue(!manager.verifyPasscode("1986"), "Old PIN invalid after change")
+    assertTrue(manager.verifyPasscode("1234"), "1234 works as a regular passcode when explicitly set")
 
     manager.setPasscode("4321")
-    assertTrue(!manager.verifyPasscode("1986"), "Old PIN invalid after change")
+    assertTrue(!manager.verifyPasscode("1234"), "Previous PIN invalid after change")
     assertTrue(manager.verifyPasscode("4321"), "New PIN valid after change")
 
     manager.disablePasscode()

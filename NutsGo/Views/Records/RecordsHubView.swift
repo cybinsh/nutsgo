@@ -34,7 +34,6 @@ struct RecordsHubView: View {
     let onRequestNewSettlement: () -> Void
 
     @Environment(\.modelContext) private var modelContext
-    @Environment(AppLockManager.self) private var appLock
 
     @State private var isEditing: Bool = false
     @State private var selectedSessionIDs: Set<UUID> = []
@@ -310,8 +309,7 @@ struct RecordsHubView: View {
                                 }
                                 SettlementCreationHelper.saveAndPersist(
                                     settlement,
-                                    context: modelContext,
-                                    isDecoyMode: appLock.isDecoyMode
+                                    context: modelContext
                                 )
                             },
                             onMarkEdited: { settlement in
@@ -493,8 +491,7 @@ struct RecordsHubView: View {
             }
             SettlementCreationHelper.deleteSettlement(
                 target,
-                context: modelContext,
-                isDecoyMode: appLock.isDecoyMode
+                context: modelContext
             )
         }
     }
@@ -520,8 +517,7 @@ struct RecordsHubView: View {
             defaultBuyIn: perHand,
             durationHours: source.durationHours,
             initialPlayers: candidates,
-            context: modelContext,
-            isDecoyMode: appLock.isDecoyMode
+            context: modelContext
         )
         pendingSettlement = created
         navigationPath = [.settlement(created.id)]
@@ -538,8 +534,7 @@ struct RecordsHubView: View {
         }
         SettlementCreationHelper.deleteSettlement(
             settlement,
-            context: modelContext,
-            isDecoyMode: appLock.isDecoyMode
+            context: modelContext
         )
     }
 }

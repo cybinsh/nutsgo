@@ -3,14 +3,9 @@ import StoreKit
 
 struct TipJarView: View {
     @Environment(TipJarStore.self) private var tipJar
-    @Environment(AppLockManager.self) private var appLock
     @Environment(\.colorScheme) private var colorScheme
 
     @State private var selectedTier: TipTier = .coffee
-
-    private var visibleTipCount: Int {
-        appLock.isDecoyMode ? 0 : tipJar.tipCount
-    }
 
     private var activeSelectedTier: TipTier {
         if tipJar.product(for: selectedTier) != nil {
@@ -99,12 +94,12 @@ struct TipJarView: View {
                     .lineSpacing(3)
             }
 
-            if visibleTipCount > 0 {
+            if tipJar.tipCount > 0 {
                 HStack(spacing: 6) {
                     Image(systemName: "heart.fill")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.orange)
-                    Text(L10n.fmt("tip.hero.count_badge", fallback: "已支持 %lld 次 · 感谢一路同行", visibleTipCount))
+                    Text(L10n.fmt("tip.hero.count_badge", fallback: "已支持 %lld 次 · 感谢一路同行", tipJar.tipCount))
                         .font(.caption.weight(.semibold))
                         .monospacedDigit()
                         .foregroundStyle(.orange)
@@ -280,7 +275,7 @@ struct TipJarView: View {
                     ProgressView()
                         .tint(.white)
                         .controlSize(.small)
-                    Text(L10n.tr("tip.purchasing", fallback: "正在前往 Apple 支付…"))
+                    Text(L10n.tr("tip.purchasing", fallback: "正在连接 App Store…"))
                         .font(.headline.weight(.semibold))
                 } else {
                     Text("\(tier.title) · \(product.displayPrice)")
@@ -330,5 +325,4 @@ private extension Color {
         TipJarView()
     }
     .environment(TipJarStore())
-    .environment(AppLockManager())
 }

@@ -6,6 +6,9 @@ enum AppBranding {
         L10n.tr("app.slogan", fallback: "策略分析 · 牌桌工具 · 记分统计")
     }
     static let contactEmail = "cybinsh@126.com"
+    static let websiteURL = URL(string: "https://cybinsh.github.io/nutsgo/")!
+    static let privacyPolicyURL = URL(string: "https://cybinsh.github.io/nutsgo/privacy.html")!
+    static let supportURL = URL(string: "https://cybinsh.github.io/nutsgo/support.html")!
 
     nonisolated static var displayName: String {
         if let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String,

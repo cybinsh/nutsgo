@@ -23,7 +23,7 @@ struct ProfileView: View {
     private let contactEmail = AppBranding.contactEmail
 
     private var activeProfile: LocalUserProfile {
-        appLock.isDecoyMode ? LocalUserProfile() : preferences.userProfile
+        preferences.userProfile
     }
 
     var body: some View {
@@ -33,9 +33,7 @@ struct ProfileView: View {
         NavigationStack {
             List {
                 profileSection
-                if !appLock.isDecoyMode {
-                    tipJarSpotlightSection
-                }
+                tipJarSpotlightSection
                 securitySection(lock: $lock)
                 preferencesSection(prefs: $prefs)
                 dataManagementSection
@@ -100,8 +98,7 @@ struct ProfileView: View {
                     do {
                         try AppBackupService.clearAllData(
                             context: modelContext,
-                            preferences: preferences,
-                            isDecoyMode: appLock.isDecoyMode
+                            preferences: preferences
                         )
                         statusBanner = L10n.tr("profile.clear.done", fallback: "已清除所有战绩、多人对局与个人档案数据。")
                         AppTheme.hapticImpact()
@@ -482,8 +479,7 @@ struct ProfileView: View {
                 archive: archive,
                 mode: mode,
                 context: modelContext,
-                preferences: preferences,
-                isDecoyMode: appLock.isDecoyMode
+                preferences: preferences
             )
             statusBanner = summary.message
             AppTheme.hapticImpact()
@@ -562,6 +558,16 @@ private struct ContactUsView: View {
                         }
                         .buttonStyle(.bordered)
                     }
+
+                    Button {
+                        openURL(AppBranding.supportURL)
+                    } label: {
+                        Label(L10n.tr("contact.open_support", fallback: "访问在线支持与常见问题"), systemImage: "safari")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                    }
+                    .buttonStyle(.bordered)
                 }
             }
             .padding(16)
@@ -610,6 +616,24 @@ private struct PrivacyPolicyView: View {
                     title: L10n.tr("privacy.p5.title", fallback: "5. 联系我们"),
                     body: L10n.fmt("privacy.p5.body", fallback: "如对隐私政策有任何疑问，欢迎发送邮件至 %@。", AppBranding.contactEmail)
                 )
+
+                Link(destination: AppBranding.privacyPolicyURL) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "safari")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.accentColor)
+                        Text(L10n.tr("privacy.open_online", fallback: "查看在线完整版隐私政策"))
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        Image(systemName: "arrow.up.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .appCard(padding: 16)
+                }
+                .buttonStyle(.plain)
             }
             .padding(16)
         }

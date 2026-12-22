@@ -71,11 +71,9 @@ enum SettlementCreationHelper {
 
     static func saveAndPersist(
         _ settlement: GameSettlement,
-        context: ModelContext,
-        isDecoyMode: Bool
+        context: ModelContext
     ) {
         try? context.save()
-        guard !isDecoyMode else { return }
         let snapshot = SettlementDiskStore.buildSnapshot(
             id: settlement.id,
             date: settlement.date,
@@ -100,7 +98,6 @@ enum SettlementCreationHelper {
         durationHours: Double,
         initialPlayers: [SelectablePlayerCandidate],
         context: ModelContext,
-        isDecoyMode: Bool,
         persistToDisk: Bool = true
     ) -> GameSettlement {
         let newTable = GameSettlement(
@@ -132,7 +129,7 @@ enum SettlementCreationHelper {
         }
 
         if persistToDisk {
-            saveAndPersist(newTable, context: context, isDecoyMode: isDecoyMode)
+            saveAndPersist(newTable, context: context)
         } else {
             try? context.save()
         }
@@ -142,10 +139,9 @@ enum SettlementCreationHelper {
     @discardableResult
     static func createQuickSettlement(
         preferences: AppPreferences,
-        context: ModelContext,
-        isDecoyMode: Bool
+        context: ModelContext
     ) -> GameSettlement {
-        let meName = isDecoyMode ? L10n.tr("common.me", fallback: "我") : preferences.userProfile.settlementDisplayName
+        let meName = preferences.userProfile.settlementDisplayName
         let initialPlayers = [SelectablePlayerCandidate(name: meName, isMe: true)]
 
         return createSettlement(
@@ -156,15 +152,13 @@ enum SettlementCreationHelper {
             durationHours: preferences.defaultDurationHours,
             initialPlayers: initialPlayers,
             context: context,
-            isDecoyMode: isDecoyMode,
             persistToDisk: false
         )
     }
 
     static func deleteSettlement(
         _ settlement: GameSettlement,
-        context: ModelContext,
-        isDecoyMode: Bool
+        context: ModelContext
     ) {
         let deletedID = settlement.id
         let players = settlement.players
@@ -175,10 +169,8 @@ enum SettlementCreationHelper {
         }
         context.delete(settlement)
         try? context.save()
-        if !isDecoyMode {
-            Task.detached(priority: .utility) {
-                SettlementDiskStore.delete(id: deletedID)
-            }
+        Task.detached(priority: .utility) {
+            SettlementDiskStore.delete(id: deletedID)
         }
     }
 }

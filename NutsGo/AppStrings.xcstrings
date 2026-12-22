@@ -9870,6 +9870,77 @@
         }
       }
     },
+    "contact.open_support": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Online-Support & FAQ öffnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visit Online Support & FAQ"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir soporte en línea y preguntas frecuentes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir l'assistance en ligne et la FAQ"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンラインサポート・FAQ を開く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온라인 지원 및 FAQ 열기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir suporte online e FAQ"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิดหน้าช่วยเหลือออนไลน์และคำถามที่พบบ่อย"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trang hỗ trợ trực tuyến & FAQ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "访问在线支持与常见问题"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "瀏覽線上支援與常見問題"
+          }
+        }
+      }
+    },
     "contact.subtitle": {
       "extractionState": "manual",
       "localizations": {
@@ -15550,77 +15621,6 @@
         }
       }
     },
-    "passcode.decoy_hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sonder-PIN: Die Eingabe von 1234 öffnet einen leeren Datenschutzmodus ohne Zugriff auf echte Daten. Daher kann 1234 nicht als reguläre PIN festgelegt werden."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Special PIN note: Entering 1234 on the lock screen opens an empty privacy mode without exposing or touching your real data, so 1234 cannot be set as your regular passcode."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aviso de PIN especial: introducir 1234 en la pantalla de bloqueo abre un modo de privacidad vacío sin mostrar ni alterar tus datos reales; por ello 1234 no puede usarse como código normal."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Code spécial : saisir 1234 sur l'écran verrouillé ouvre un mode confidentiel vide sans exposer ni modifier vos vraies données ; 1234 ne peut donc pas servir de code principal."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "特別パスコード：ロック画面で 1234 を入力すると空データのプライバシーモードに入り、実データに影響しません。そのため 1234 は通常パスコードに設定できません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "특수 암호 안내: 잠금 화면에서 1234를 입력하면 실제 기록에 영향을 주지 않는 빈 데이터 보호 모드로 진입하므로 1234는 일반 암호로 설정할 수 없습니다."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nota sobre PIN especial: digitar 1234 na tela de bloqueio abre um modo privado vazio sem expor ou alterar dados reais, por isso 1234 não pode ser usado como senha comum."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "หมายเหตุรหัสพิเศษ: การกรอก 1234 ที่หน้าล็อกจะเข้าสู่โหมดข้อมูลว่างโดยไม่แสดงหรือกระทบข้อมูลจริง จึงไม่สามารถตั้ง 1234 เป็นรหัสปกติได้"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lưu ý mã đặc biệt: Nhập 1234 ở màn hình khóa sẽ vào chế độ riêng tư dữ liệu trống mà không lộ hay ảnh hưởng dữ liệu thật, vì vậy không thể đặt 1234 làm mật mã chính."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "特殊密码提示：锁屏时输入 1234 可进入「空数据隐私模式」，不展示且不影响真实记录，因此 1234 不可设为常规隐私密码。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "特殊密碼提示：鎖屏時輸入 1234 可進入「空資料隱私模式」，不展示且不影響真實記錄，因此 1234 不可設為常規隱私密碼。"
-          }
-        }
-      }
-    },
     "passcode.done.changed": {
       "extractionState": "manual",
       "localizations": {
@@ -15901,77 +15901,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "當前密碼不正確，請重新輸入"
-          }
-        }
-      }
-    },
-    "passcode.error.decoy_reserved": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234 ist für den leeren Modus reserviert. Wähle eine andere 4-stellige PIN"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234 is reserved for empty privacy mode. Choose another 4-digit PIN."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234 está reservado para el modo vacío. Elige otro PIN de 4 dígitos"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234 est réservé au mode vide. Choisissez un autre code à 4 chiffres"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234 は空データモード用です。別の4桁を設定してください"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234는 빈 데이터 모드 전용입니다. 다른 4자리 숫자를 입력하세요"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234 é reservado ao modo vazio. Escolha outro PIN de 4 dígitos"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234 สงวนไว้สำหรับโหมดข้อมูลว่าง กรุณาตั้งรหัส 4 หลักอื่น"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234 dành riêng cho chế độ dữ liệu trống, hãy chọn mã 4 số khác"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234 为空数据模式保留密码，请设置其他 4 位密码"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1234 為空資料模式保留密碼，請設定其他 4 位密碼"
           }
         }
       }
@@ -16753,6 +16682,77 @@
           "stringUnit": {
             "state": "translated",
             "value": "請輸入當前密碼以關閉隱私鎖"
+          }
+        }
+      }
+    },
+    "privacy.open_online": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vollständige Datenschutzerklärung online ansehen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Full Online Privacy Policy"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver política de privacidad completa en línea"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consulter la politique de confidentialité en ligne"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンライン版プライバシーポリシーを見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "온라인 전체 개인정보 처리방침 보기"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver política de privacidade completa online"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ดูนโยบายความเป็นส่วนตัวฉบับเต็มออนไลน์"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem chính sách quyền riêng tư đầy đủ trực tuyến"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看在线完整版隐私政策"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看線上完整版隱私政策"
           }
         }
       }
@@ -48855,67 +48855,67 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple Pay wird geöffnet…"
+            "value": "Verbindung zum App Store…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening Apple Pay…"
+            "value": "Connecting to App Store…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abriendo Apple Pay…"
+            "value": "Conectando con App Store…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ouverture d'Apple Pay…"
+            "value": "Connexion à l'App Store…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple 決済へ移動中…"
+            "value": "App Store に接続中…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple 결제 진행 중…"
+            "value": "App Store에 연결 중…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Abrindo Apple Pay…"
+            "value": "Conectando à App Store…"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กำลังเปิด Apple Pay…"
+            "value": "กำลังเชื่อมต่อ App Store…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang mở Apple Pay…"
+            "value": "Đang kết nối App Store…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在前往 Apple 支付…"
+            "value": "正在连接 App Store…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "正在前往 Apple 支付…"
+            "value": "正在連接 App Store…"
           }
         }
       }

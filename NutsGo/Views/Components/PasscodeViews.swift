@@ -222,27 +222,6 @@ struct PasscodeSetupSheet: View {
                     onBiometrics: {}
                 )
 
-                if mode != .disable {
-                    HStack(alignment: .top, spacing: 8) {
-                        Image(systemName: "info.circle.fill")
-                            .font(.caption)
-                            .foregroundStyle(Color.accentColor)
-                            .padding(.top, 1)
-
-                        Text(L10n.tr("passcode.decoy_hint", fallback: "特殊密码提示：锁屏时输入 1234 可进入「空数据隐私模式」，不展示且不影响真实记录，因此 1234 不可设为常规隐私密码。"))
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 10)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(AppTheme.cardBackground)
-                    )
-                }
-
                 Spacer(minLength: 12)
             }
             .padding(.horizontal, 28)
@@ -294,10 +273,6 @@ struct PasscodeSetupSheet: View {
             }
 
         case .enterNew:
-            if pin == AppLockManager.decoyPasscode {
-                triggerError(L10n.tr("passcode.error.decoy_reserved", fallback: "1234 为空数据模式保留密码，请设置其他 4 位密码"))
-                return
-            }
             firstNewPin = pin
             Task {
                 try? await Task.sleep(for: .milliseconds(120))

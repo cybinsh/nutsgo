@@ -7,9 +7,7 @@ import SwiftData
 /// - 1 balanced 6-player multiplayer game (codenames, each net within ±1000)
 @MainActor
 enum MockSeedData {
-    static func seedIfEmpty(into context: ModelContext, isDecoyMode: Bool) {
-        guard !isDecoyMode else { return }
-
+    static func seedIfEmpty(into context: ModelContext) {
         let sessionCount = (try? context.fetchCount(FetchDescriptor<GameSession>())) ?? 0
         let settlementCount = (try? context.fetchCount(FetchDescriptor<GameSettlement>())) ?? 0
         guard sessionCount == 0 && settlementCount == 0 else { return }

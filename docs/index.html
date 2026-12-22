@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NutsGo — Strategy Analysis, Table Utility &amp; Score Tracker</title>
+  <meta name="description" content="NutsGo is an offline-first iOS utility for strategy study, probability calculation, and personal/group score tracking. Zero ads, zero tracking, 100% local data." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <span class="brand-badge">N</span>
+        <span>NutsGo</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="index.html" class="active">Home / 首页</a>
+        <a href="privacy.html">Privacy / 隐私政策</a>
+        <a href="support.html">Support / 技术支持</a>
+      </nav>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="zh">中文</button>
+        <button type="button" data-set-lang="en">English</button>
+        <button type="button" data-set-lang="all">双语</button>
+      </div>
+    </header>
+
+    <main>
+      <section data-section-lang="en">
+        <div class="hero">
+          <span class="pill">iOS 17+ · Offline-First · Zero Ads</span>
+          <h1>NutsGo</h1>
+          <p>Strategy Analysis · Table Utility · Score Tracker. Designed for local-first study, probability calculations, and friendly group score settlement with complete privacy.</p>
+        </div>
+
+        <div class="grid">
+          <a class="link-card" href="privacy.html">
+            <h2>Privacy Policy &rarr;</h2>
+            <p>100% local storage on your device. No account registration, no analytics, and no personal data collected.</p>
+          </a>
+          <a class="link-card" href="support.html">
+            <h2>Support &amp; FAQ &rarr;</h2>
+            <p>Backup &amp; restore guides, privacy passcode help, voluntary Tip Jar info, and direct developer contact.</p>
+          </a>
+        </div>
+
+        <div class="card">
+          <h2>Key Highlights</h2>
+          <ul>
+            <li><strong>Preflop Strategy Reference &amp; Equity Calculator:</strong> Interactive 169-hand matrices and instant Monte Carlo probability simulation running entirely on-device.</li>
+            <li><strong>Score Settlement &amp; Analytics:</strong> Record personal sessions and multi-player friendly games, calculate minimal settlement transfers, and export summary images.</li>
+            <li><strong>Privacy by Design:</strong> Optional 4-digit local passcode with Face ID / Touch ID support and full JSON backup &amp; restore under your control.</li>
+            <li><strong>11 Languages Supported:</strong> Simplified Chinese, Traditional Chinese, English, Japanese, Korean, Thai, Vietnamese, Spanish, Portuguese (Brazil), German, and French.</li>
+          </ul>
+        </div>
+      </section>
+
+      <hr class="lang-divider" />
+
+      <section data-section-lang="zh" lang="zh-Hans">
+        <div class="hero">
+          <span class="pill">iOS 17+ · 纯本地离线 · 无广告</span>
+          <h1>NutsGo</h1>
+          <p>策略分析 · 牌桌工具 · 记分统计。一款注重隐私的独立 iOS 本地工具，专注策略学习、胜率推演与亲友聚会记分统计。</p>
+        </div>
+
+        <div class="grid">
+          <a class="link-card" href="privacy.html">
+            <h2>隐私政策 &rarr;</h2>
+            <p>数据 100% 保存在本机，无需注册登录，不接入广告与统计 SDK，不收集个人隐私数据。</p>
+          </a>
+          <a class="link-card" href="support.html">
+            <h2>技术支持与常见问题 &rarr;</h2>
+            <p>查看 JSON 备份恢复指南、隐私密码说明、自愿打赏常见问题，以及开发者联系邮箱。</p>
+          </a>
+        </div>
+
+        <div class="card">
+          <h2>核心特性</h2>
+          <ul>
+            <li><strong>策略矩阵与胜率计算：</strong>交互式 169 手牌参考矩阵与本地蒙特卡洛概率推演，完全离线秒速运行。</li>
+            <li><strong>多人记分与统计复盘：</strong>记录个人场次与多人聚会记分，自动计算最少转账结算方案，并支持一键生成结算长图。</li>
+            <li><strong>隐私优先设计：</strong>支持本机 4 位隐私密码与面容 ID / 触控 ID 解锁，以及完整的 JSON 本地导出、合并与覆盖恢复。</li>
+            <li><strong>支持 11 种语言：</strong>简体中文、繁体中文、English、日本語、한국어、ไทย、Tiếng Việt、Español、Português (Brasil)、Deutsch、Français。</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>&copy; 2026 NutsGo</span>
+      <span>
+        <a href="privacy.html">Privacy Policy</a> &middot;
+        <a href="support.html">Support</a> &middot;
+        <a href="mailto:cybinsh@126.com">cybinsh@126.com</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var paramLang = params.get("lang");
+      var saved = null;
+      try { saved = localStorage.getItem("nutsgo_docs_lang"); } catch (e) {}
+      var defaultLang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+      var current = (paramLang === "zh" || paramLang === "en" || paramLang === "all")
+        ? paramLang
+        : ((saved === "zh" || saved === "en" || saved === "all") ? saved : defaultLang);
+
+      function apply(lang) {
+        document.body.setAttribute("data-lang", lang);
+        document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-set-lang") === lang);
+        });
+        try { localStorage.setItem("nutsgo_docs_lang", lang); } catch (e) {}
+      }
+
+      document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          apply(btn.getAttribute("data-set-lang"));
+        });
+      });
+
+      apply(current);
+    })();
+  </script>
+</body>
+</html>
