@@ -150,16 +150,14 @@ struct ContentView: View {
             recordsNavigationPath.removeAll { $0 == .settlement(existingDraftID) }
             SettlementCreationHelper.deleteSettlement(
                 oldDraft,
-                context: modelContext,
-                isDecoyMode: appLock.isDecoyMode
+                context: modelContext
             )
             draftSettlementID = nil
         }
 
         let created = SettlementCreationHelper.createQuickSettlement(
             preferences: preferences,
-            context: modelContext,
-            isDecoyMode: appLock.isDecoyMode
+            context: modelContext
         )
         pendingSettlement = created
         draftSettlementID = created.id

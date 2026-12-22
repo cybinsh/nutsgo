@@ -164,17 +164,17 @@ struct LocalizationTests {
 
     private static func testTieredComplianceAcrossCatalogsAndStrategyEngine() {
         let forbiddenByLanguage: [AppLanguage: [String]] = [
-            .zhHans: ["现金", "筹码", "盲注", "赌", "下注", "博彩", "真钱", "永久免费"],
-            .zhHant: ["現金", "賭博", "賭場", "博彩", "真錢", "永久免費"],
-            .en: ["real money", "cash game", "gambling", "casino", "wager", "betting", "deposit", "withdraw"],
-            .ja: ["現金", "賭け", "ギャンブル", "カジノ", "換金"],
-            .ko: ["현금", "도박", "카지노", "베팅", "환전"],
-            .th: ["เงินสด", "เงินจริง", "พนัน", "คาสิโน", "เดิมพัน"],
-            .vi: ["tiền mặt", "tiền thật", "cờ bạc", "sòng bạc", "cá cược"],
-            .es: ["dinero real", "apuestas", "casino", "juego de azar", "depósito", "retiro"],
-            .ptBR: ["dinheiro real", "apostas", "cassino", "jogo de azar", "depósito", "saque"],
-            .de: ["echtgeld", "glücksspiel", "kasino", "casino", "wetten", "einzahlung", "auszahlung"],
-            .fr: ["argent réel", "jeu d'argent", "casino", "dépôt", "retrait"]
+            .zhHans: ["现金", "筹码", "盲注", "赌", "下注", "博彩", "真钱", "永久免费", "apple pay", "apple 支付"],
+            .zhHant: ["現金", "賭博", "賭場", "博彩", "真錢", "永久免費", "apple pay", "apple 支付"],
+            .en: ["real money", "cash game", "gambling", "casino", "wager", "betting", "deposit", "withdraw", "apple pay"],
+            .ja: ["現金", "賭け", "ギャンブル", "カジノ", "換金", "apple pay"],
+            .ko: ["현금", "도박", "카지노", "베팅", "환전", "apple pay"],
+            .th: ["เงินสด", "เงินจริง", "พนัน", "คาสิโน", "เดิมพัน", "apple pay"],
+            .vi: ["tiền mặt", "tiền thật", "cờ bạc", "sòng bạc", "cá cược", "apple pay"],
+            .es: ["dinero real", "apuestas", "casino", "juego de azar", "depósito", "retiro", "apple pay"],
+            .ptBR: ["dinheiro real", "apostas", "cassino", "jogo de azar", "depósito", "saque", "apple pay"],
+            .de: ["echtgeld", "glücksspiel", "kasino", "casino", "wetten", "einzahlung", "auszahlung", "apple pay"],
+            .fr: ["argent réel", "jeu d'argent", "casino", "dépôt", "retrait", "apple pay"]
         ]
 
         let catalogs = [

@@ -71,8 +71,7 @@ enum AppBackupService {
         archive: AppBackupArchive,
         mode: BackupRestoreMode,
         context: ModelContext,
-        preferences: AppPreferences,
-        isDecoyMode: Bool
+        preferences: AppPreferences
     ) throws -> BackupRestoreSummary {
         switch mode {
         case .merge:
@@ -96,14 +95,12 @@ enum AppBackupService {
 
             try context.save()
 
-            if !isDecoyMode {
-                for table in insertedSettlements {
-                    persistDiskSnapshot(table)
-                }
+            for table in insertedSettlements {
+                persistDiskSnapshot(table)
             }
 
             var restoredProfile = false
-            if !isDecoyMode && !preferences.userProfile.isConfigured && archive.profile.isConfigured {
+            if !preferences.userProfile.isConfigured && archive.profile.isConfigured {
                 preferences.userProfile = archive.profile
                 restoredProfile = true
             }
@@ -135,16 +132,14 @@ enum AppBackupService {
 
             try context.save()
 
-            if !isDecoyMode {
-                let newIDs = Set(insertedSettlements.map(\.id))
-                for oldID in oldSettlementIDs where !newIDs.contains(oldID) {
-                    SettlementDiskStore.delete(id: oldID)
-                }
-                for table in insertedSettlements {
-                    persistDiskSnapshot(table)
-                }
-                preferences.userProfile = archive.profile
+            let newIDs = Set(insertedSettlements.map(\.id))
+            for oldID in oldSettlementIDs where !newIDs.contains(oldID) {
+                SettlementDiskStore.delete(id: oldID)
             }
+            for table in insertedSettlements {
+                persistDiskSnapshot(table)
+            }
+            preferences.userProfile = archive.profile
 
             return BackupRestoreSummary(
                 mode: .replace,
@@ -152,22 +147,18 @@ enum AppBackupService {
                 importedSettlements: archive.settlements.count,
                 skippedSessions: 0,
                 skippedSettlements: 0,
-                restoredProfile: !isDecoyMode
+                restoredProfile: true
             )
         }
     }
 
     static func clearAllData(
         context: ModelContext,
-        preferences: AppPreferences,
-        isDecoyMode: Bool
+        preferences: AppPreferences
     ) throws {
         try deleteAllStoredRecords(in: context)
-
-        if !isDecoyMode {
-            SettlementDiskStore.deleteAll()
-            preferences.userProfile = LocalUserProfile()
-        }
+        SettlementDiskStore.deleteAll()
+        preferences.userProfile = LocalUserProfile()
     }
 
     /// Deletes all SwiftData objects individually instead of using batch `context.delete(model:)`,

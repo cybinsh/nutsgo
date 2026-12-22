@@ -6,7 +6,6 @@ struct LocalProfileEditorView: View {
 
     @Environment(\.dismiss) private var dismiss
     @Environment(AppPreferences.self) private var preferences
-    @Environment(AppLockManager.self) private var appLock
 
     @State private var nickname: String = ""
     @State private var avatar: String = LocalUserProfile.defaultAvatar
@@ -108,9 +107,7 @@ struct LocalProfileEditorView: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(L10n.tr("common.save", fallback: "保存")) {
-                    if !appLock.isDecoyMode {
-                        preferences.userProfile = previewProfile
-                    }
+                    preferences.userProfile = previewProfile
                     AppTheme.hapticImpact()
                     dismiss()
                 }
@@ -120,7 +117,7 @@ struct LocalProfileEditorView: View {
         .onAppear {
             guard !didInitialize else { return }
             didInitialize = true
-            let source = appLock.isDecoyMode ? LocalUserProfile() : preferences.userProfile
+            let source = preferences.userProfile
             nickname = source.nickname
             avatar = source.avatar
             bio = source.bio

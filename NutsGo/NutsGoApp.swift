@@ -2,9 +2,7 @@ import SwiftUI
 import SwiftData
 import UIKit
 
-/// Lazily creates the real persistent SwiftData container only when entering normal mode,
-/// and provides a fresh in-memory container when unlocked with the empty-data passcode (`1234`),
-/// ensuring local disk storage is never read or modified in empty-data mode.
+/// Lazily creates and caches the local persistent SwiftData container.
 @MainActor
 final class AppModelContainerStore {
     private static let schema = Schema([
@@ -14,33 +12,22 @@ final class AppModelContainerStore {
     ])
 
     private var persistentContainer: ModelContainer?
-    private var decoyContainer: ModelContainer?
 
-    func container(isDecoyMode: Bool) -> ModelContainer {
-        if isDecoyMode {
-            if let existing = decoyContainer {
-                return existing
-            }
-            let container = makeInMemoryContainer()
-            decoyContainer = container
-            return container
-        } else {
-            decoyContainer = nil
-            if let existing = persistentContainer {
-                return existing
-            }
-            let container: ModelContainer
-            do {
-                container = try ModelContainer(for: Self.schema)
-            } catch {
-                container = makeInMemoryContainer()
-            }
-            #if DEBUG
-            MockSeedData.seedIfEmpty(into: container.mainContext, isDecoyMode: false)
-            #endif
-            persistentContainer = container
-            return container
+    func container() -> ModelContainer {
+        if let existing = persistentContainer {
+            return existing
         }
+        let container: ModelContainer
+        do {
+            container = try ModelContainer(for: Self.schema)
+        } catch {
+            container = makeInMemoryContainer()
+        }
+        #if DEBUG
+        MockSeedData.seedIfEmpty(into: container.mainContext)
+        #endif
+        persistentContainer = container
+        return container
     }
 
     private func makeInMemoryContainer() -> ModelContainer {
@@ -50,10 +37,6 @@ final class AppModelContainerStore {
         } catch {
             fatalError("Failed to create in-memory ModelContainer: \(error)")
         }
-    }
-
-    func clearDecoyContainer() {
-        decoyContainer = nil
     }
 }
 
@@ -91,12 +74,12 @@ struct NutsGoApp: App {
                     selectedTab: $selectedTab,
                     pendingCreateGameAfterUnlock: $pendingCreateGameAfterUnlock
                 )
-                .id("\(appLock.isDecoyMode)-\(preferences.language.rawValue)")
+                .id(preferences.language.rawValue)
                 .environment(preferences)
                 .environment(appLock)
                 .environment(tipJar)
                 .environment(\.locale, preferences.resolvedLocale)
-                .modelContainer(containerStore.container(isDecoyMode: appLock.isDecoyMode))
+                .modelContainer(containerStore.container())
 
                 if shouldShowPrivacyShield {
                     PrivacyShieldView()
@@ -109,11 +92,6 @@ struct NutsGoApp: App {
             }
             .onChange(of: preferences.appearanceMode) { _, _ in
                 preferences.applyWindowAppearance()
-            }
-            .onChange(of: appLock.isUnlocked) { _, unlocked in
-                if !unlocked {
-                    containerStore.clearDecoyContainer()
-                }
             }
             .onChange(of: scenePhase) { _, newPhase in
                 switch newPhase {
