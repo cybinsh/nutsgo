@@ -432,7 +432,6 @@ struct SessionEditorView: View {
         let cleaned = text
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: ",", with: "")
-            .replacingOccurrences(of: "¥", with: "")
             .replacingOccurrences(of: "+", with: "")
         guard !cleaned.isEmpty else { return nil }
         return Double(cleaned)

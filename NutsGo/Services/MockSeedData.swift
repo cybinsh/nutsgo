@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 import SwiftData
 
@@ -52,7 +53,7 @@ enum MockSeedData {
             durationHours: 4.0,
             netProfit: 520,
             location: loc1,
-            notes: isZh ? "全员结算同步（6人局）" : "Synced from 6-player table summary"
+            notes: isZh ? "全员对局同步（6人局）" : "Synced from 6-player table summary"
         )
 
         context.insert(sessionWeek1)
@@ -99,3 +100,4 @@ enum MockSeedData {
         try? context.save()
     }
 }
+#endif

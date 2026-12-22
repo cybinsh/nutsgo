@@ -179,9 +179,15 @@ struct TipJarView: View {
         }
     }
 
+    private func displayTitle(for tier: TipTier, product: Product) -> String {
+        let storeName = product.displayName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return storeName.isEmpty ? tier.title : storeName
+    }
+
     private func tierRow(tier: TipTier, product: Product) -> some View {
         let isSelected = activeSelectedTier == tier
         let isAnyPurchasing = tipJar.purchasingTier != nil
+        let titleText = displayTitle(for: tier, product: product)
 
         return Button {
             AppTheme.hapticSelection()
@@ -205,7 +211,7 @@ struct TipJarView: View {
 
                 VStack(alignment: .leading, spacing: 3) {
                     HStack(spacing: 6) {
-                        Text(tier.title)
+                        Text(titleText)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.primary)
 
@@ -278,7 +284,7 @@ struct TipJarView: View {
                     Text(L10n.tr("tip.purchasing", fallback: "正在连接 App Store…"))
                         .font(.headline.weight(.semibold))
                 } else {
-                    Text("\(tier.title) · \(product.displayPrice)")
+                    Text("\(displayTitle(for: tier, product: product)) · \(product.displayPrice)")
                         .font(.headline.weight(.semibold))
                         .monospacedDigit()
                 }

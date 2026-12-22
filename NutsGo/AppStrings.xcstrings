@@ -15976,6 +15976,77 @@
         }
       }
     },
+    "passcode.error.save_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutz-PIN konnte nicht sicher gespeichert werden. Bitte versuche es erneut"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not securely save your privacy passcode. Please try again"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el código de privacidad de forma segura. Inténtalo de nuevo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'enregistrer le code de confidentialité en toute sécurité. Veuillez réessayer"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "プライバシーパスコードを安全に保存できませんでした。もう一度お試しください"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인정보 암호를 안전하게 저장하지 못했습니다. 다시 시도해 주세요"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar sua senha de privacidade com segurança. Tente novamente"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถบันทึกรหัสความเป็นส่วนตัวได้อย่างปลอดภัย กรุณาลองใหม่อีกครั้ง"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể lưu mật mã riêng tư một cách an toàn. Vui lòng thử lại"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法安全保存隐私密码，请稍后重试"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法安全儲存隱私密碼，請稍後重試"
+          }
+        }
+      }
+    },
     "passcode.error.wrong": {
       "extractionState": "manual",
       "localizations": {
@@ -19674,55 +19745,55 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn aktiv, schützt die PIN Einträge und Statistik sowie die Rückkehr aus dem Hintergrund und blendet Inhalte im App-Umschalter aus."
+            "value": "Wenn aktiv, schützt die PIN Einträge und Statistik sowie die Rückkehr aus dem Hintergrund und blendet Inhalte im App-Umschalter aus. Die PIN wird nur lokal gespeichert; bei Vergessen muss die App neu installiert werden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "When enabled, a passcode is required to open Records and Stats or return from background, and private screens are automatically masked in the app switcher. Passcodes are stored only on this device."
+            "value": "When enabled, a passcode is required to open Records and Stats or return from background, and private screens are automatically masked in the app switcher. Passcodes are stored only on this device; if forgotten, you will need to reinstall the app."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Al activarlo, se pedirá el código para abrir Registros y Estadísticas o volver desde segundo plano, ocultando el contenido en el selector de apps."
+            "value": "Al activarlo, se pedirá el código para abrir Registros y Estadísticas o volver desde segundo plano, ocultando el contenido en el selector de apps. El código se guarda solo en este dispositivo; si lo olvidas, deberás reinstalar la app."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorsqu'il est activé, le code est demandé pour ouvrir Journal et Statistiques ou revenir de l'arrière-plan, et masque le contenu dans le sélecteur d'apps."
+            "value": "Lorsqu'il est activé, le code est demandé pour ouvrir Journal et Statistiques ou revenir de l'arrière-plan, et masque le contenu dans le sélecteur d'apps. Le code est stocké uniquement sur cet appareil ; en cas d'oubli, vous devrez réinstaller l'app."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "オンにすると「記録」「統計」の閲覧やバックグラウンド復帰時に認証が必要になり、アプリスイッチャーでも自動的に画面が保護されます。パスコードは端末内のみに保存されます。"
+            "value": "オンにすると「記録」「統計」の閲覧やバックグラウンド復帰時に認証が必要になり、アプリスイッチャーでも自動的に画面が保護されます。パスコードは端末内のみに保存され、忘れた場合はアプリの再インストールが必要です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "활성화하면 기록·통계 진입 및 백그라운드 복귀 시 암호를 확인하며, 멀티태스킹 화면에서 내용을 자동으로 가립니다. 암호는 기기 내부에만 보관됩니다."
+            "value": "활성화하면 기록·통계 진입 및 백그라운드 복귀 시 암호를 확인하며, 멀티태스킹 화면에서 내용을 자동으로 가립니다. 암호는 기기 내부에만 보관되며, 잊어버린 경우 앱을 다시 설치해야 합니다."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quando ativada, exige senha para abrir Registros e Estatísticas ou retornar do segundo plano, ocultando a tela no alternador de apps."
+            "value": "Quando ativada, exige senha para abrir Registros e Estatísticas ou retornar do segundo plano, ocultando a tela no alternador de apps. A senha fica salva apenas neste dispositivo; se esquecer, será necessário reinstalar o app."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เมื่อเปิดใช้งาน จะต้องยืนยันรหัสก่อนเข้าหน้าบันทึกและสถิติ รวมถึงซ่อนหน้าจออัตโนมัติขณะสลับแอป รหัสจะเก็บไว้ในเครื่องเท่านั้น"
+            "value": "เมื่อเปิดใช้งาน จะต้องยืนยันรหัสก่อนเข้าหน้าบันทึกและสถิติ รวมถึงซ่อนหน้าจออัตโนมัติขณะสลับแอป รหัสจะเก็บไว้ในเครื่องเท่านั้น หากลืมจะต้องลบและติดตั้งแอปใหม่"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khi bật, cần xác minh mật mã để xem Lịch sử và Thống kê hoặc khi quay lại từ nền, đồng thời tự động che màn hình ở trình đa nhiệm. Mật mã chỉ lưu trên thiết bị."
+            "value": "Khi bật, cần xác minh mật mã để xem Lịch sử và Thống kê hoặc khi quay lại từ nền, đồng thời tự động che màn hình ở trình đa nhiệm. Mật mã chỉ lưu trên thiết bị; nếu quên, bạn sẽ cần gỡ và cài đặt lại ứng dụng."
           }
         },
         "zh-Hans": {

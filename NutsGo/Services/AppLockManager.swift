@@ -88,6 +88,7 @@ final class AppLockManager {
 
     private let defaults: UserDefaults
     private let keychainService: String
+    private let allowUserDefaultsFallback: Bool
 
     private(set) var isPasscodeEnabled: Bool
     var isBiometricsEnabled: Bool {
@@ -101,16 +102,19 @@ final class AppLockManager {
 
     init(
         defaults: UserDefaults = .standard,
-        keychainService: String = AppLockManager.defaultKeychainService
+        keychainService: String = AppLockManager.defaultKeychainService,
+        allowUserDefaultsFallback: Bool = false
     ) {
         self.defaults = defaults
         self.keychainService = keychainService
+        self.allowUserDefaultsFallback = allowUserDefaultsFallback
         let storedEnabled = defaults.bool(forKey: Keys.enabled)
         let hasStoredSecret = Self.readSecret(
             service: keychainService,
             account: Keys.hashAccount,
             fallbackKey: Keys.fallbackHash,
-            defaults: defaults
+            defaults: defaults,
+            allowUserDefaultsFallback: allowUserDefaultsFallback
         ) != nil
         self.isPasscodeEnabled = storedEnabled && hasStoredSecret
         self.isBiometricsEnabled = defaults.bool(forKey: Keys.biometricsEnabled)
@@ -148,19 +152,57 @@ final class AppLockManager {
         }
     }
 
-    func setPasscode(_ pin: String) {
+    @discardableResult
+    func setPasscode(_ pin: String) -> Bool {
+        let previousHash = Self.readSecret(
+            service: keychainService,
+            account: Keys.hashAccount,
+            fallbackKey: Keys.fallbackHash,
+            defaults: defaults,
+            allowUserDefaultsFallback: allowUserDefaultsFallback
+        )
+        let previousSalt = Self.readSecret(
+            service: keychainService,
+            account: Keys.saltAccount,
+            fallbackKey: Keys.fallbackSalt,
+            defaults: defaults,
+            allowUserDefaultsFallback: allowUserDefaultsFallback
+        )
         let salt = PasscodeHasher.generateSalt()
         let hashed = PasscodeHasher.hash(passcode: pin, salt: salt)
-        writeSecret(hashed, account: Keys.hashAccount, fallbackKey: Keys.fallbackHash)
-        writeSecret(salt, account: Keys.saltAccount, fallbackKey: Keys.fallbackSalt)
+        let savedHash = writeSecret(hashed, account: Keys.hashAccount, fallbackKey: Keys.fallbackHash)
+        let savedSalt = writeSecret(salt, account: Keys.saltAccount, fallbackKey: Keys.fallbackSalt)
+        guard savedHash && savedSalt else {
+            if let previousHash, let previousSalt {
+                _ = writeSecret(previousHash, account: Keys.hashAccount, fallbackKey: Keys.fallbackHash)
+                _ = writeSecret(previousSalt, account: Keys.saltAccount, fallbackKey: Keys.fallbackSalt)
+            } else {
+                PasscodeKeychain.delete(service: keychainService, account: Keys.hashAccount)
+                PasscodeKeychain.delete(service: keychainService, account: Keys.saltAccount)
+            }
+            return false
+        }
         defaults.set(true, forKey: Keys.enabled)
         isPasscodeEnabled = true
         isUnlocked = true
+        return true
     }
 
     func verifyPasscode(_ pin: String) -> Bool {
-        guard let storedHash = Self.readSecret(service: keychainService, account: Keys.hashAccount, fallbackKey: Keys.fallbackHash, defaults: defaults),
-              let storedSalt = Self.readSecret(service: keychainService, account: Keys.saltAccount, fallbackKey: Keys.fallbackSalt, defaults: defaults) else {
+        guard let storedHash = Self.readSecret(
+            service: keychainService,
+            account: Keys.hashAccount,
+            fallbackKey: Keys.fallbackHash,
+            defaults: defaults,
+            allowUserDefaultsFallback: allowUserDefaultsFallback
+        ),
+              let storedSalt = Self.readSecret(
+            service: keychainService,
+            account: Keys.saltAccount,
+            fallbackKey: Keys.fallbackSalt,
+            defaults: defaults,
+            allowUserDefaultsFallback: allowUserDefaultsFallback
+        ) else {
             return false
         }
         let candidate = PasscodeHasher.hash(passcode: pin, salt: storedSalt)
@@ -218,18 +260,27 @@ final class AppLockManager {
 
     // MARK: - Secret Storage Helpers
 
-    private func writeSecret(_ value: String, account: String, fallbackKey: String) {
+    private func writeSecret(_ value: String, account: String, fallbackKey: String) -> Bool {
         if PasscodeKeychain.save(value, service: keychainService, account: account) {
             defaults.removeObject(forKey: fallbackKey)
-        } else {
-            defaults.set(value, forKey: fallbackKey)
+            return true
         }
+        guard allowUserDefaultsFallback else { return false }
+        defaults.set(value, forKey: fallbackKey)
+        return true
     }
 
-    private static func readSecret(service: String, account: String, fallbackKey: String, defaults: UserDefaults) -> String? {
+    private static func readSecret(
+        service: String,
+        account: String,
+        fallbackKey: String,
+        defaults: UserDefaults,
+        allowUserDefaultsFallback: Bool
+    ) -> String? {
         if let fromKeychain = PasscodeKeychain.load(service: service, account: account) {
             return fromKeychain
         }
+        guard allowUserDefaultsFallback else { return nil }
         return defaults.string(forKey: fallbackKey)
     }
 }

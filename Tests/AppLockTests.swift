@@ -29,7 +29,8 @@ func testAppLockLifecycle() {
 
     let manager = AppLockManager(
         defaults: defaults,
-        keychainService: "com.chenyibo.nutsgo.appLockTests.\(UUID().uuidString)"
+        keychainService: "com.chenyibo.nutsgo.appLockTests.\(UUID().uuidString)",
+        allowUserDefaultsFallback: true
     )
     assertTrue(!manager.isPasscodeEnabled, "Passcode disabled by default on fresh install")
     assertTrue(manager.isUnlocked, "Unlocked by default when passcode disabled")

@@ -3,12 +3,13 @@ import SwiftUI
 struct EmptyStateView: View {
     let title: String
     let subtitle: String
+    var systemImage: String = "tray"
     var buttonTitle: String? = nil
     var action: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 14) {
-            Image(systemName: "suit.spade.fill")
+            Image(systemName: systemImage)
                 .font(.system(size: 36))
                 .foregroundStyle(.secondary)
                 .padding(.bottom, 2)

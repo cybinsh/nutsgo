@@ -569,7 +569,11 @@ private struct ContactUsView: View {
 
                     if let mailURL = URL(string: "mailto:\(email)") {
                         Button {
-                            openURL(mailURL)
+                            openURL(mailURL) { accepted in
+                                if !accepted {
+                                    copyEmail()
+                                }
+                            }
                         } label: {
                             Label(L10n.tr("contact.open_mail", fallback: "打开邮件发送反馈"), systemImage: "paperplane")
                                 .font(.subheadline.weight(.semibold))

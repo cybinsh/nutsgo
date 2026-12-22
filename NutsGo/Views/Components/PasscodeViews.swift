@@ -293,7 +293,10 @@ struct PasscodeSetupSheet: View {
 
         case .confirmNew:
             if pin == firstNewPin {
-                appLock.setPasscode(pin)
+                guard appLock.setPasscode(pin) else {
+                    triggerError(L10n.tr("passcode.error.save_failed", fallback: "无法安全保存隐私密码，请稍后重试"))
+                    return
+                }
                 AppTheme.hapticImpact()
                 onCompleted(mode == .change
                             ? L10n.tr("passcode.done.changed", fallback: "已更新隐私密码。")

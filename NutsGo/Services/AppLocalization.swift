@@ -213,16 +213,6 @@ nonisolated enum L10n {
         activeLanguage.isChinese
     }
 
-    /// Syncs `AppleLanguages` so UIKit system sheets & next-launch permission dialogs align with chosen language.
-    static func applySystemLanguageOverride(_ language: AppLanguage, defaults: UserDefaults = .standard) {
-        switch language {
-        case .system:
-            defaults.removeObject(forKey: "AppleLanguages")
-        default:
-            defaults.set([language.rawValue], forKey: "AppleLanguages")
-        }
-    }
-
     /// Looks up a localized string for `key` in the active language's `.lproj` bundle
     /// (or the loaded `.xcstrings` catalog when running standalone CLI unit tests).
     static func tr(_ key: String, fallback: String? = nil) -> String {

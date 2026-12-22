@@ -51,7 +51,6 @@ final class AppPreferences {
         didSet {
             defaults.set(language.rawValue, forKey: Keys.appLanguage)
             L10n.activeLanguage = language
-            L10n.applySystemLanguageOverride(language, defaults: defaults)
         }
     }
 
