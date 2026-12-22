@@ -17,7 +17,7 @@ struct QuickMathView: View {
         [
             (L10n.tr("quickmath.preset.4", fallback: "4 卡顺"), 4),
             (L10n.tr("quickmath.preset.8", fallback: "8 两头顺"), 8),
-            (L10n.tr("quickmath.preset.9", fallback: "9 买花"), 9),
+            (L10n.tr("quickmath.preset.9", fallback: "9 听花"), 9),
             (L10n.tr("quickmath.preset.12", fallback: "12 花+卡顺"), 12),
             (L10n.tr("quickmath.preset.15", fallback: "15 超级听牌"), 15)
         ]
@@ -641,7 +641,7 @@ struct QuickMathView: View {
 
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text(L10n.tr("quickmath.pot.calc_title", fallback: "跟分赔率速算"))
+                Text(L10n.tr("quickmath.pot.calc_title", fallback: "跟分比例速算"))
                     .font(.headline)
                 Spacer()
                 Text(String(format: "%.1f : 1", calc.oddsToOne))
@@ -742,7 +742,7 @@ struct QuickMathView: View {
                 )
                 Divider().frame(height: 32)
                 potResultColumn(
-                    title: L10n.tr("quickmath.pot.res_odds", fallback: "底池赔率"),
+                    title: L10n.tr("quickmath.pot.res_odds", fallback: "池分比例"),
                     value: String(format: "%.1f : 1", calc.oddsToOne),
                     color: .primary
                 )

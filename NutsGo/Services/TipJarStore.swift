@@ -249,8 +249,10 @@ final class TipJarStore {
     }
 
     private func finalizeTransaction(_ transaction: Transaction, showThankYou: Bool) async {
-        await transaction.finish()
-        guard let tier = TipTier(rawValue: transaction.productID) else { return }
+        guard let tier = TipTier(rawValue: transaction.productID) else {
+            await transaction.finish()
+            return
+        }
 
         let outcome = TipTransactionLedger.apply(
             transactionID: transaction.id,
@@ -264,6 +266,8 @@ final class TipJarStore {
         defaults.set(tipCount, forKey: Keys.tipCount)
         Self.saveIDs(processedTransactionIDs, to: defaults, key: Keys.processedTransactionIDs)
         Self.saveIDs(revokedTransactionIDs, to: defaults, key: Keys.revokedTransactionIDs)
+
+        await transaction.finish()
 
         if outcome.didCountNewTip && showThankYou {
             AppTheme.hapticSuccess()

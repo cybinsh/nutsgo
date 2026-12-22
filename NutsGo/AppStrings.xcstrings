@@ -4179,13 +4179,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "当前总分已经平账，无需配平。"
+            "value": "当前总分已经对齐，无需配平。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "當前總分已經平帳，無需配平。"
+            "value": "目前總分已經對齊，無需配平。"
           }
         }
       }
@@ -4321,13 +4321,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "当前存在分差盈余，但本场没有负收益（净分 < 0）玩家，无法按比例分配，请先核对各位玩家的初始分与结算分。"
+            "value": "当前存在分差盈余，但本场没有负收益（净分 < 0）玩家，无法按比例分配，请先核对各位玩家的初始分与结束分。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "當前存在分差盈餘，但本場沒有負收益（淨分 < 0）玩家，無法按比例分配，請先核對各位玩家的初始分與結算分。"
+            "value": "目前存在分差盈餘，但本場沒有負收益（淨分 < 0）玩家，無法按比例分配，請先核對各位玩家的初始分與結束分。"
           }
         }
       }
@@ -4392,13 +4392,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "当前存在分差缺口，但本场没有正收益（净分 > 0）玩家，无法按比例分摊，请先核对各位玩家的初始分与结算分。"
+            "value": "当前存在分差缺口，但本场没有正收益（净分 > 0）玩家，无法按比例分摊，请先核对各位玩家的初始分与结束分。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "當前存在分差缺口，但本場沒有正收益（淨分 > 0）玩家，無法按比例分攤，請先核對各位玩家的初始分與結算分。"
+            "value": "目前存在分差缺口，但本場沒有正收益（淨分 > 0）玩家，無法按比例分攤，請先核對各位玩家的初始分與結束分。"
           }
         }
       }
@@ -4534,13 +4534,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "由以下 %lld 位正收益玩家按比例平摊（最大余数法取整到 1 单位），不会修改原始初始分与结算分记录。"
+            "value": "由以下 %lld 位正收益玩家按比例平摊（最大余数法取整到 1 单位），不会修改原始初始分与结束分记录。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "由以下 %lld 位正收益玩家按比例平攤（最大余數法取整到 1 單位），不會修改原始初始分與結算分記錄。"
+            "value": "由以下 %lld 位正收益玩家按比例平攤（最大餘數法取整到 1 單位），不會修改原始初始分與結束分記錄。"
           }
         }
       }
@@ -4676,13 +4676,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "按负收益比例分配给以下 %lld 位负收益玩家（最大余数法取整到 1 单位），不会修改原始初始分与结算分记录。"
+            "value": "按负收益比例分配给以下 %lld 位负收益玩家（最大余数法取整到 1 单位），不会修改原始初始分与结束分记录。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "按負收益比例分配給以下 %lld 位負收益玩家（最大余數法取整到 1 單位），不會修改原始初始分與結算分記錄。"
+            "value": "按負收益比例分配給以下 %lld 位負收益玩家（最大餘數法取整到 1 單位），不會修改原始初始分與結束分記錄。"
           }
         }
       }
@@ -13622,13 +13622,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "成牌 / 买花 / 胜率速查"
+            "value": "成牌 / 听花 / 胜率速查"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "成牌 / 買花 / 勝率速查"
+            "value": "成牌 / 聽花 / 勝率速查"
           }
         }
       }
@@ -17101,13 +17101,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "• 面容 ID / 触控 ID：仅在开启隐私密码后用于本机快速解锁，生物特征信息由 Apple 系统安全处理，本应用无法获取。\n• 照片（仅添加权限）：仅在你主动点击保存对局结算长图到相册时使用，本应用不会读取你相册中的任何现有照片。"
+            "value": "• 面容 ID / 触控 ID：仅在开启隐私密码后用于本机快速解锁，生物特征信息由 Apple 系统安全处理，本应用无法获取。\n• 照片（仅添加权限）：仅在你主动点击保存对局汇总长图到相册时使用，本应用不会读取你相册中的任何现有照片。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "• Face ID / Touch ID：僅在開啟隱私密碼後用於本機快速解鎖，生物辨識資訊由 Apple 系統安全處理，本 App 無法獲取。\n• 照片（僅新增權限）：僅在你主動點擊儲存對局結算長圖到相簿時使用，本 App 不會讀取你相簿中的任何現有照片。"
+            "value": "• Face ID / Touch ID：僅在開啟隱私密碼後用於本機快速解鎖，生物辨識資訊由 Apple 系統安全處理，本 App 無法獲取。\n• 照片（僅新增權限）：僅在你主動點擊儲存對局匯總長圖到相簿時使用，本 App 不會讀取你相簿中的任何現有照片。"
           }
         }
       }
@@ -21290,13 +21290,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "底池赔率"
+            "value": "池分比例"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "底池賠率"
+            "value": "池分比例"
           }
         }
       }
@@ -22000,13 +22000,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻牌买花"
+            "value": "翻牌听花"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "翻牌買花"
+            "value": "翻牌聽花"
           }
         }
       }
@@ -22568,13 +22568,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "一对买三条/两对"
+            "value": "一对听三条/两对"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "一對買三條/兩對"
+            "value": "一對聽三條/兩對"
           }
         }
       }
@@ -22710,13 +22710,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "暗三买葫芦"
+            "value": "暗三听葫芦"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "暗三買葫蘆"
+            "value": "暗三聽葫蘆"
           }
         }
       }
@@ -24343,13 +24343,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "跑马"
+            "value": "势均力敌"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "跑馬"
+            "value": "勢均力敵"
           }
         }
       }
@@ -25266,13 +25266,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "跟分赔率速算"
+            "value": "跟分比例速算"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "跟分賠率速算"
+            "value": "跟分比例速算"
           }
         }
       }
@@ -25976,13 +25976,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "底池赔率"
+            "value": "池分比例"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "底池賠率"
+            "value": "池分比例"
           }
         }
       }
@@ -26686,13 +26686,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "9 买花"
+            "value": "9 听花"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "9 買花"
+            "value": "9 聽花"
           }
         }
       }
@@ -26757,13 +26757,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "后门买花"
+            "value": "后门听花"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "後門買花"
+            "value": "後門聽花"
           }
         }
       }
@@ -28816,13 +28816,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "选中对局的结算记录和本地存档文件将被删除，无法撤销。"
+            "value": "选中对局的积分记录和本地存档文件将被删除，无法撤销。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "選中對局的結算記錄和本地存檔檔案將被刪除，無法撤銷。"
+            "value": "選中對局的積分記錄和本地存檔檔案將被刪除，無法撤銷。"
           }
         }
       }
@@ -30449,13 +30449,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最简结算明细（%lld 笔）"
+            "value": "积分冲抵明细（%lld 笔）"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "最簡結算明細（%lld 筆）"
+            "value": "積分沖抵明細（%lld 筆）"
           }
         }
       }
@@ -30804,13 +30804,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "买入"
+            "value": "初始分"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "買入"
+            "value": "初始分"
           }
         }
       }
@@ -30875,13 +30875,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "买入(手)"
+            "value": "初始(手)"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "買入(手)"
+            "value": "初始(手)"
           }
         }
       }
@@ -30946,13 +30946,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "带出"
+            "value": "结束分"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "帶出"
+            "value": "結束分"
           }
         }
       }
@@ -32366,13 +32366,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "导出与保存结算"
+            "value": "导出与保存积分汇总"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "匯出與儲存結算"
+            "value": "匯出與儲存積分匯總"
           }
         }
       }
@@ -33076,13 +33076,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "结算图预览"
+            "value": "汇总图预览"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "結算圖預覽"
+            "value": "匯總圖預覽"
           }
         }
       }
@@ -33147,13 +33147,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法生成结算图片，请稍后重试。"
+            "value": "无法生成汇总图片，请稍后重试。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "無法生成結算圖片，請稍後重試。"
+            "value": "無法生成匯總圖片，請稍後重試。"
           }
         }
       }
@@ -33431,13 +33431,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 结算单"
+            "value": "%@ 积分汇总"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 結算單"
+            "value": "%@ 積分匯總"
           }
         }
       }
@@ -33644,13 +33644,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "点击下方「新增玩家」添加第一行，直接输入名称、买入手数与带出。"
+            "value": "点击下方「新增玩家」添加第一行，直接输入名称、初始手数与结束分。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "點擊下方「新增玩家」新增第一列，直接輸入名稱、買入手數與帶出。"
+            "value": "點擊下方「新增玩家」新增第一列，直接輸入名稱、初始手數與結束分。"
           }
         }
       }
@@ -33999,13 +33999,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "最简结算方案"
+            "value": "积分冲抵方案"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "最簡結算方案"
+            "value": "積分沖抵方案"
           }
         }
       }
@@ -34212,13 +34212,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "📋 %@ %@ 对局结算单"
+            "value": "📋 %@ %@ 对局积分汇总"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "📋 %@ %@ 對局結算單"
+            "value": "📋 %@ %@ 對局積分匯總"
           }
         }
       }
@@ -34425,13 +34425,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "• %@：%@（买%@ / 带%@）"
+            "value": "• %@：%@（起%@ / 终%@）"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "• %@：%@（買%@ / 帶%@）"
+            "value": "• %@：%@（起%@ / 終%@）"
           }
         }
       }
@@ -34496,13 +34496,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "• %@：%@（买%@ / 带%@，配平%@）"
+            "value": "• %@：%@（起%@ / 终%@，配平%@）"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "• %@：%@（買%@ / 帶%@，配平%@）"
+            "value": "• %@：%@（起%@ / 終%@，配平%@）"
           }
         }
       }
@@ -34638,13 +34638,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "总买入：%@ ｜ 总带出：%@"
+            "value": "总初始分：%@ ｜ 总结束分：%@"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "總買入：%@ ｜ 總帶出：%@"
+            "value": "總初始分：%@ ｜ 總結束分：%@"
           }
         }
       }
@@ -34780,13 +34780,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "【最简结算方案】"
+            "value": "【积分冲抵方案】"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "【最簡結算方案】"
+            "value": "【積分沖抵方案】"
           }
         }
       }
@@ -34922,13 +34922,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · 多人对局结算单"
+            "value": "%@ · 多人对局积分汇总"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · 多人對局結算單"
+            "value": "%@ · 多人對局積分匯總"
           }
         }
       }
@@ -35206,13 +35206,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在上方添加玩家并填写买入手数与带出"
+            "value": "在上方添加玩家并填写初始手数与结束分"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "在上方新增玩家並填寫買入手數與帶出"
+            "value": "在上方新增玩家並填寫初始手數與結束分"
           }
         }
       }
@@ -35845,13 +35845,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "总带出比总买入多出 %@（分差缺口），可由正收益玩家按比例平摊。"
+            "value": "总结束分比总初始分多出 %@（分差缺口），可由正收益玩家按比例平摊。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "總帶出比總買入多出 %@（分差缺口），可由正收益玩家按比例平攤。"
+            "value": "總結束分比總初始分多出 %@（分差缺口），可由正收益玩家按比例平攤。"
           }
         }
       }
@@ -35916,13 +35916,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "总买入比总带出多出 %@（分差盈余），可按比例分给负收益玩家。"
+            "value": "总初始分比总结束分多出 %@（分差盈余），可按比例分给负收益玩家。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "總買入比總帶出多出 %@（分差盈餘），可按比例分給負收益玩家。"
+            "value": "總初始分比總結束分多出 %@（分差盈餘），可按比例分給負收益玩家。"
           }
         }
       }
@@ -35987,13 +35987,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全员结算同步（%lld人局）"
+            "value": "全员对局同步（%lld人局）"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "全員結算同步（%lld人局）"
+            "value": "全員對局同步（%lld人局）"
           }
         }
       }
@@ -36058,13 +36058,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全员结算同步（%lld人局，原始%@，配平%@）"
+            "value": "全员对局同步（%lld人局，原始%@，配平%@）"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "全員結算同步（%lld人局，原始%@，配平%@）"
+            "value": "全員對局同步（%lld人局，原始%@，配平%@）"
           }
         }
       }
@@ -36839,13 +36839,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "总买入"
+            "value": "总初始分"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "總買入"
+            "value": "總初始分"
           }
         }
       }
@@ -36910,13 +36910,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "总带出"
+            "value": "总结束分"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "總帶出"
+            "value": "總結束分"
           }
         }
       }
@@ -36981,13 +36981,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "共 %lld 笔玩家间划转即可完成本局结算"
+            "value": "共 %lld 笔积分冲抵即可完成本局对账"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "共 %lld 筆玩家間划轉即可完成本局結算"
+            "value": "共 %lld 筆積分沖抵即可完成本局對帳"
           }
         }
       }
@@ -37194,13 +37194,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 的结算记录和本地存档文件将被删除，无法撤销。"
+            "value": "%@ 的对局记录和本地存档文件将被删除，无法撤销。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 的結算記錄和本地存檔檔案將被刪除，無法撤銷。"
+            "value": "%@ 的對局記錄和本地存檔檔案將被刪除，無法撤銷。"
           }
         }
       }
@@ -37478,13 +37478,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "新建一场多人对局，记录每位玩家的买入手数与带出，总分不平时一键按比例配平并生成最简结算方案。"
+            "value": "新建一场多人对局，记录每位玩家的初始手数与结束分，总分不平时一键按比例配平并生成积分冲抵方案。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "新建一場多人對局，記錄每位玩家的買入手數與帶出，總分不平時一鍵按比例配平並生成最簡結算方案。"
+            "value": "新建一場多人對局，記錄每位玩家的初始手數與結束分，總分不平時一鍵按比例配平並生成積分沖抵方案。"
           }
         }
       }
@@ -38195,6 +38195,148 @@
           "stringUnit": {
             "state": "translated",
             "value": "多 %@"
+          }
+        }
+      }
+    },
+    "storage.fallback.msg": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die lokale Datenbank konnte nicht geöffnet werden. Die App läuft vorübergehend im Arbeitsspeicher; neue Einträge gehen beim Schließen verloren. Bitte starte die App neu, prüfe den freien Speicherplatz oder stelle eine JSON-Sicherung wieder her."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The local database could not be opened. The app is temporarily running in memory mode, and new changes will not be saved after closing. Please restart the app, check available device storage, or restore from a JSON backup once resolved."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo abrir la base de datos local. La app funciona temporalmente en modo memoria y los nuevos cambios no se guardarán al cerrarla. Reinicia la app, verifica el espacio libre o restaura desde una copia JSON."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'ouvrir la base de données locale. L'app fonctionne temporairement en mémoire et les modifications ne seront pas conservées après fermeture. Redémarrez l'app, vérifiez l'espace libre ou restaurez une sauvegarde JSON."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルデータベースを開けませんでした。一時的にメモリモードで動作しており、アプリを閉じると新しい記録は保存されません。アプリの再起動、空き容量の確認、または復旧後の JSON バックアップ復元をお試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 데이터베이스를 열 수 없어 임시 메모리 모드로 실행 중입니다. 앱을 종료하면 새 기록이 저장되지 않습니다. 앱을 재시작하고 기기 여유 공간을 확인하거나 복구 후 JSON 백업에서 복원하세요."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível abrir o banco de dados local. O app está temporariamente em modo de memória e novas alterações não serão salvas ao fechar. Reinicie o app, verifique o espaço livre ou restaure um backup JSON."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถเปิดฐานข้อมูลในเครื่องได้ แอปกำลังทำงานในโหมดหน่วยความจำชั่วคราว และข้อมูลใหม่จะไม่ถูกบันทึกเมื่อปิดแอป โปรดรีสตาร์ทแอป ตรวจสอบพื้นที่ว่าง หรือกู้คืนจากไฟล์สำรอง JSON"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể mở cơ sở dữ liệu cục bộ. Ứng dụng đang chạy tạm ở chế độ bộ nhớ và thay đổi mới sẽ không được lưu khi đóng ứng dụng. Hãy khởi động lại ứng dụng, kiểm tra dung lượng trống hoặc khôi phục từ bản sao lưu JSON."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本机数据库未能正常打开，当前已临时切换至内存模式，关闭应用后新录入的记录不会被保存。建议重启应用、检查手机可用存储空间，或在恢复正常后通过 JSON 备份还原数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機資料庫無法正常開啟，目前已暫時切換至記憶體模式，關閉 App 後新輸入的記錄將不會保存。建議重新啟動 App、檢查手機可用儲存空間，或在恢復正常後透過 JSON 備份還原資料。"
+          }
+        }
+      }
+    },
+    "storage.fallback.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lokaler Speicher nicht verfügbar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local Storage Unavailable"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almacenamiento local no disponible"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stockage local indisponible"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルストレージを読み込めません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 저장소를 열 수 없음"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Armazenamento local indisponível"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถเปิดพื้นที่จัดเก็บในเครื่องได้"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể mở bộ nhớ cục bộ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地存储加载异常"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機儲存空間載入異常"
           }
         }
       }
@@ -41454,13 +41596,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 在大位置拥有较优入池赔率且能保留翻后可玩性，面对 %@ 开池以跟分防守为主。"
+            "value": "%@ 在大位置拥有较优入池比例且能保留翻后可玩性，面对 %@ 开池以跟分防守为主。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 在大位置擁有較優入池賠率且能保留翻後可玩性，面對 %@ 開池以跟分防守為主。"
+            "value": "%@ 在大位置擁有較優入池比例且能保留翻後可玩性，面對 %@ 開池以跟分防守為主。"
           }
         }
       }
@@ -44365,13 +44507,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 面对宽幅的 %@ 开池享有极佳防守赔率，总防守频率达 %@，以宽幅跟分为主并穿插 %@ 极化 3-Bet 反制。"
+            "value": "%@ 面对宽幅的 %@ 开池享有极佳防守比例，总防守频率达 %@，以宽幅跟分为主并穿插 %@ 极化 3-Bet 反制。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 面對寬幅的 %@ 開池享有極佳防守賠率，總防守頻率達 %@，以寬幅跟分為主並穿插 %@ 極化 3-Bet 反制。"
+            "value": "%@ 面對寬幅的 %@ 開池享有極佳防守比例，總防守頻率達 %@，以寬幅跟分為主並穿插 %@ 極化 3-Bet 反制。"
           }
         }
       }
@@ -48696,13 +48838,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "「%@」是一款独立开发的纯本地记账工具，纯净无广告。如果它在聚会记分时帮到了你，欢迎随心打赏支持后续打磨。"
+            "value": "「%@」是一款独立开发的纯本地记分与统计工具，纯净无广告。如果它在聚会记分时帮到了你，欢迎随心打赏支持后续打磨。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "「%@」是一款獨立開發的純本地記帳工具，純淨無廣告。如果它在聚會記分時幫到了你，歡迎隨心贊助支援後續打磨。"
+            "value": "「%@」是一款獨立開發的純本地記分與統計工具，純淨無廣告。如果它在聚會記分時幫到了你，歡迎隨心贊助支援後續打磨。"
           }
         }
       }

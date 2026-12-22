@@ -40,11 +40,11 @@ struct BalancePreviewSheet: View {
         case .shortage(let amount):
             isShortage = true
             titleText = L10n.fmt("balance.shortage_title", fallback: "分差缺口 %@", AppFormatters.plainCurrency(amount))
-            detailText = L10n.fmt("balance.shortage_detail", fallback: "由以下 %lld 位正收益玩家按比例平摊（最大余数法取整到 1 单位），不会修改原始初始分与结算分记录。", proposal.allocations.count)
+            detailText = L10n.fmt("balance.shortage_detail", fallback: "由以下 %lld 位正收益玩家按比例平摊（最大余数法取整到 1 单位），不会修改原始初始分与结束分记录。", proposal.allocations.count)
         case .surplus(let amount):
             isShortage = false
             titleText = L10n.fmt("balance.surplus_title", fallback: "分差盈余 %@", AppFormatters.plainCurrency(amount))
-            detailText = L10n.fmt("balance.surplus_detail", fallback: "按负收益比例分配给以下 %lld 位负收益玩家（最大余数法取整到 1 单位），不会修改原始初始分与结算分记录。", proposal.allocations.count)
+            detailText = L10n.fmt("balance.surplus_detail", fallback: "按负收益比例分配给以下 %lld 位负收益玩家（最大余数法取整到 1 单位），不会修改原始初始分与结束分记录。", proposal.allocations.count)
         case .balanced:
             isShortage = false
             titleText = L10n.tr("settlement.status.balanced_exact", fallback: "总分已平")

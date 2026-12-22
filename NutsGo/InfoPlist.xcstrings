@@ -158,13 +158,13 @@
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用于将对局结算长图保存到手机相册"
+            "value" : "用于将对局汇总长图保存到手机相册"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "用於將對局結算長圖儲存到手機相簿"
+            "value" : "用於將對局匯總長圖儲存到手機相簿"
           }
         }
       }

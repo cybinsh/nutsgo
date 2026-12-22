@@ -164,8 +164,8 @@ struct LocalizationTests {
 
     private static func testTieredComplianceAcrossCatalogsAndStrategyEngine() {
         let forbiddenByLanguage: [AppLanguage: [String]] = [
-            .zhHans: ["现金", "筹码", "盲注", "赌", "下注", "博彩", "真钱", "永久免费", "apple pay", "apple 支付"],
-            .zhHant: ["現金", "賭博", "賭場", "博彩", "真錢", "永久免費", "apple pay", "apple 支付"],
+            .zhHans: ["现金", "筹码", "盲注", "赌", "下注", "博彩", "真钱", "永久免费", "apple pay", "apple 支付", "买入", "带出", "划转", "赔率", "记账", "平账", "买花", "跑马", "结算"],
+            .zhHant: ["現金", "賭博", "賭場", "博彩", "真錢", "永久免費", "apple pay", "apple 支付", "買入", "帶出", "劃轉", "賠率", "記帳", "記賬", "平帳", "平賬", "買花", "跑馬", "結算"],
             .en: ["real money", "cash game", "gambling", "casino", "wager", "betting", "deposit", "withdraw", "apple pay"],
             .ja: ["現金", "賭け", "ギャンブル", "カジノ", "換金", "apple pay"],
             .ko: ["현금", "도박", "카지노", "베팅", "환전", "apple pay"],

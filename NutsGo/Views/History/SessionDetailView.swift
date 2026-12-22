@@ -302,7 +302,7 @@ struct SessionDetailView: View {
             if !transfers.isEmpty {
                 Divider()
 
-                DisclosureGroup(L10n.fmt("session_detail.transfers_disclosure", fallback: "最简结算明细（%lld 笔）", transfers.count), isExpanded: $showTransfers) {
+                DisclosureGroup(L10n.fmt("session_detail.transfers_disclosure", fallback: "积分冲抵明细（%lld 笔）", transfers.count), isExpanded: $showTransfers) {
                     VStack(spacing: 0) {
                         ForEach(Array(transfers.enumerated()), id: \.element.id) { index, transfer in
                             HStack(spacing: 8) {

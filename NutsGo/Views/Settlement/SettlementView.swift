@@ -51,7 +51,7 @@ struct SettlementListContentView: View {
                 settlementToDelete = nil
             }
         } message: { target in
-            Text(L10n.fmt("settlement_list.delete.msg", fallback: "%@ 的结算记录和本地存档文件将被删除，无法撤销。", target.displayTitle))
+            Text(L10n.fmt("settlement_list.delete.msg", fallback: "%@ 的对局记录和本地存档文件将被删除，无法撤销。", target.displayTitle))
         }
     }
 
@@ -61,7 +61,7 @@ struct SettlementListContentView: View {
         ScrollView {
             EmptyStateView(
                 title: L10n.tr("settlement_list.empty.title", fallback: "还没有多人对局记录"),
-                subtitle: L10n.tr("settlement_list.empty.sub", fallback: "新建一场多人对局，记录每位玩家的买入手数与带出，总分不平时一键按比例配平并生成最简结算方案。"),
+                subtitle: L10n.tr("settlement_list.empty.sub", fallback: "新建一场多人对局，记录每位玩家的初始手数与结束分，总分不平时一键按比例配平并生成积分冲抵方案。"),
                 buttonTitle: L10n.tr("settlement_list.empty.btn", fallback: "记录新 Session"),
                 action: {
                     AppTheme.hapticImpact()

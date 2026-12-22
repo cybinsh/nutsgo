@@ -133,7 +133,7 @@ struct SettlementDetailView: View {
                 } label: {
                     Image(systemName: "square.and.arrow.up")
                 }
-                .accessibilityLabel(L10n.tr("settlement.menu.export_a11y", fallback: "导出与保存结算"))
+                .accessibilityLabel(L10n.tr("settlement.menu.export_a11y", fallback: "导出与保存积分汇总"))
             }
 
             ToolbarItemGroup(placement: .keyboard) {
@@ -372,7 +372,7 @@ struct SettlementDetailView: View {
                 perHandSelectorBar(perHand: perHand)
 
                 if sorted.isEmpty {
-                    Text(L10n.tr("settlement.players.empty", fallback: "点击下方「新增玩家」添加第一行，直接输入名称、买入手数与带出。"))
+                    Text(L10n.tr("settlement.players.empty", fallback: "点击下方「新增玩家」添加第一行，直接输入名称、初始手数与结束分。"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -381,9 +381,9 @@ struct SettlementDetailView: View {
                     HStack(spacing: 6) {
                         Text(L10n.tr("settlement.col.name", fallback: "名称"))
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Text(L10n.tr("settlement.col.buyin_hands", fallback: "买入(手)"))
+                        Text(L10n.tr("settlement.col.buyin_hands", fallback: "初始(手)"))
                             .frame(width: 70, alignment: .center)
-                        Text(L10n.tr("settlement.col.cashout", fallback: "带出"))
+                        Text(L10n.tr("settlement.col.cashout", fallback: "结束分"))
                             .frame(width: 72, alignment: .trailing)
                         Text(L10n.tr("settlement.col.net", fallback: "净分"))
                             .frame(width: 58, alignment: .trailing)
@@ -583,7 +583,7 @@ struct SettlementDetailView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 0) {
                     summaryColumn(
-                        title: L10n.tr("settlement.total_buyin", fallback: "总买入"),
+                        title: L10n.tr("settlement.total_buyin", fallback: "总初始分"),
                         value: AppFormatters.plainCurrency(summary.totalBuyIn),
                         color: .primary
                     )
@@ -591,7 +591,7 @@ struct SettlementDetailView: View {
                     Divider().frame(height: 32)
 
                     summaryColumn(
-                        title: L10n.tr("settlement.total_cashout", fallback: "总带出"),
+                        title: L10n.tr("settlement.total_cashout", fallback: "总结束分"),
                         value: AppFormatters.plainCurrency(summary.totalCashOut),
                         color: .primary
                     )
@@ -729,7 +729,7 @@ struct SettlementDetailView: View {
             HStack(spacing: 8) {
                 Image(systemName: "person.badge.plus")
                     .foregroundStyle(.secondary)
-                Text(L10n.tr("settlement.status.add_players_hint", fallback: "在上方添加玩家并填写买入手数与带出"))
+                Text(L10n.tr("settlement.status.add_players_hint", fallback: "在上方添加玩家并填写初始手数与结束分"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -782,7 +782,7 @@ struct SettlementDetailView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "exclamationmark.triangle.fill")
                             .foregroundStyle(.orange)
-                        Text(L10n.fmt("settlement.status.shortage_desc", fallback: "总带出比总买入多出 %@（分差缺口），可由正收益玩家按比例平摊。", AppFormatters.plainCurrency(amount)))
+                        Text(L10n.fmt("settlement.status.shortage_desc", fallback: "总结束分比总初始分多出 %@（分差缺口），可由正收益玩家按比例平摊。", AppFormatters.plainCurrency(amount)))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -803,7 +803,7 @@ struct SettlementDetailView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "info.circle.fill")
                             .foregroundStyle(.blue)
-                        Text(L10n.fmt("settlement.status.surplus_desc", fallback: "总买入比总带出多出 %@（分差盈余），可按比例分给负收益玩家。", AppFormatters.plainCurrency(amount)))
+                        Text(L10n.fmt("settlement.status.surplus_desc", fallback: "总初始分比总结束分多出 %@（分差盈余），可按比例分给负收益玩家。", AppFormatters.plainCurrency(amount)))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -833,7 +833,7 @@ struct SettlementDetailView: View {
         summary: SettlementSummary,
         transfers: [TransferInstruction]
     ) -> some View {
-        moduleSection(title: L10n.tr("settlement.section.transfers", fallback: "最简结算方案")) {
+        moduleSection(title: L10n.tr("settlement.section.transfers", fallback: "积分冲抵方案")) {
             Button {
                 let text = makeShareText(records: records, summary: summary, transfers: transfers)
                 copyToClipboard(text)
@@ -858,7 +858,7 @@ struct SettlementDetailView: View {
             .buttonStyle(.plain)
         } content: {
             VStack(alignment: .leading, spacing: 8) {
-                Text(L10n.fmt("settlement.transfers.summary", fallback: "共 %lld 笔玩家间划转即可完成本局结算", transfers.count))
+                Text(L10n.fmt("settlement.transfers.summary", fallback: "共 %lld 笔积分冲抵即可完成本局对账", transfers.count))
                     .font(.caption)
                     .foregroundStyle(.secondary)
 
@@ -958,7 +958,7 @@ struct SettlementDetailView: View {
             defer { isExportingShareImage = false }
             try? await Task.sleep(for: .milliseconds(140))
             guard let image = renderShareImage(records: records, summary: summary, transfers: transfers) else {
-                savePhotoErrorMessage = L10n.tr("settlement.photo.render_failed", fallback: "无法生成结算图片，请稍后重试。")
+                savePhotoErrorMessage = L10n.tr("settlement.photo.render_failed", fallback: "无法生成汇总图片，请稍后重试。")
                 return
             }
             do {
@@ -1257,13 +1257,13 @@ struct SettlementDetailView: View {
             if record.hasAdjustment {
                 return L10n.fmt(
                     "settlement.sync.note_adj",
-                    fallback: "全员结算同步（%lld人局，原始%@，配平%@）",
+                    fallback: "全员对局同步（%lld人局，原始%@，配平%@）",
                     summary.playerCount,
                     AppFormatters.signedCurrency(record.rawNet),
                     AppFormatters.signedCurrency(record.adjustment)
                 )
             }
-            return L10n.fmt("settlement.sync.note", fallback: "全员结算同步（%lld人局）", summary.playerCount)
+            return L10n.fmt("settlement.sync.note", fallback: "全员对局同步（%lld人局）", summary.playerCount)
         }()
 
         let syncedLocation = settlement.location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -1860,9 +1860,9 @@ private struct SettlementShareCardView: View {
 
             // KPI Strip
             HStack(spacing: 0) {
-                kpiColumn(title: L10n.tr("settlement.total_buyin", fallback: "总买入"), value: AppFormatters.plainCurrency(summary.totalBuyIn), color: .primary)
+                kpiColumn(title: L10n.tr("settlement.total_buyin", fallback: "总初始分"), value: AppFormatters.plainCurrency(summary.totalBuyIn), color: .primary)
                 Divider().frame(height: 28)
-                kpiColumn(title: L10n.tr("settlement.total_cashout", fallback: "总带出"), value: AppFormatters.plainCurrency(summary.totalCashOut), color: .primary)
+                kpiColumn(title: L10n.tr("settlement.total_cashout", fallback: "总结束分"), value: AppFormatters.plainCurrency(summary.totalCashOut), color: .primary)
                 Divider().frame(height: 28)
                 kpiColumn(title: L10n.tr("settlement.diff.balanced", fallback: "差额"), value: discrepancyValue, color: statusColor)
             }
@@ -1881,9 +1881,9 @@ private struct SettlementShareCardView: View {
                 HStack(spacing: 6) {
                     Text(L10n.tr("common.player", fallback: "玩家"))
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(L10n.tr("settlement.col.buyin", fallback: "买入"))
+                    Text(L10n.tr("settlement.col.buyin", fallback: "初始分"))
                         .frame(width: 68, alignment: .trailing)
-                    Text(L10n.tr("settlement.col.cashout", fallback: "带出"))
+                    Text(L10n.tr("settlement.col.cashout", fallback: "结束分"))
                         .frame(width: 62, alignment: .trailing)
                     Text(L10n.tr("settlement.col.net", fallback: "净分"))
                         .frame(width: 68, alignment: .trailing)
@@ -1959,7 +1959,7 @@ private struct SettlementShareCardView: View {
 
             if summary.isSettled && !transfers.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(L10n.tr("settlement.section.transfers", fallback: "最简结算方案"))
+                    Text(L10n.tr("settlement.section.transfers", fallback: "积分冲抵方案"))
                         .font(.subheadline.weight(.bold))
                         .foregroundStyle(.primary)
 
@@ -1991,7 +1991,7 @@ private struct SettlementShareCardView: View {
 
             HStack {
                 Spacer()
-                Text(L10n.fmt("settlement.share_img.footer", fallback: "%@ · 多人对局结算单", AppBranding.displayName))
+                Text(L10n.fmt("settlement.share_img.footer", fallback: "%@ · 多人对局积分汇总", AppBranding.displayName))
                     .font(.caption2.weight(.medium))
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -2122,7 +2122,7 @@ private struct SettlementShareImagePreviewSheet: View {
                             AppTheme.hapticImpact()
                             let itemSource = ShareImageActivityItemSource(
                                 image: image,
-                                title: L10n.fmt("settlement.photo.share_title", fallback: "%@ 结算单", title)
+                                title: L10n.fmt("settlement.photo.share_title", fallback: "%@ 积分汇总", title)
                             )
                             SystemSharePresenter.present(items: [itemSource]) {
                                 isPresentingShare = false
@@ -2143,7 +2143,7 @@ private struct SettlementShareImagePreviewSheet: View {
                 }
             }
             .background(AppTheme.groupedBackground)
-            .navigationTitle(L10n.tr("settlement.photo.preview_title", fallback: "结算图预览"))
+            .navigationTitle(L10n.tr("settlement.photo.preview_title", fallback: "汇总图预览"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

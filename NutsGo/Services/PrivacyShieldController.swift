@@ -25,15 +25,16 @@ final class PrivacyShieldController {
     private func registerNotifications() {
         let nc = NotificationCenter.default
 
-        // Use queue: nil so callbacks run synchronously inline on the posting (main) thread
-        // before UIKit advances to app-switcher snapshotting.
+        // Use queue: nil so callbacks run synchronously inline when posted on the main thread
+        // before UIKit advances to app-switcher snapshotting, while safely hopping to MainActor
+        // if ever posted off the main thread.
         observers.append(
             nc.addObserver(
                 forName: UIApplication.willResignActiveNotification,
                 object: nil,
                 queue: nil
             ) { [weak self] _ in
-                MainActor.assumeIsolated {
+                Self.performOnMainActor {
                     self?.handleWillResignActive()
                 }
             }
@@ -45,7 +46,7 @@ final class PrivacyShieldController {
                 object: nil,
                 queue: nil
             ) { [weak self] _ in
-                MainActor.assumeIsolated {
+                Self.performOnMainActor {
                     self?.handleDidEnterBackground()
                 }
             }
@@ -57,11 +58,23 @@ final class PrivacyShieldController {
                 object: nil,
                 queue: nil
             ) { [weak self] _ in
-                MainActor.assumeIsolated {
+                Self.performOnMainActor {
                     self?.handleDidBecomeActive()
                 }
             }
         )
+    }
+
+    nonisolated private static func performOnMainActor(_ work: @escaping @MainActor @Sendable () -> Void) {
+        if Thread.isMainThread {
+            MainActor.assumeIsolated {
+                work()
+            }
+        } else {
+            Task { @MainActor in
+                work()
+            }
+        }
     }
 
     private func handleWillResignActive() {

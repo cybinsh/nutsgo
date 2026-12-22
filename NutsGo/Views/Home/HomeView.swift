@@ -57,7 +57,7 @@ struct HomeView: View {
         HomeToolItem(
             kind: .quickMath,
             title: L10n.tr("home.tool.quickmath.title", fallback: "概率速算"),
-            subtitle: L10n.tr("home.tool.quickmath.sub", fallback: "成牌 / 买花 / 胜率速查"),
+            subtitle: L10n.tr("home.tool.quickmath.sub", fallback: "成牌 / 听花 / 胜率速查"),
             systemImage: "percent",
             tint: .teal
         )

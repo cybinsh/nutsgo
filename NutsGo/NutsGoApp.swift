@@ -1,36 +1,63 @@
 import SwiftUI
 import SwiftData
+import Observation
 import UIKit
 
-/// Lazily creates and caches the local persistent SwiftData container.
-@MainActor
-final class AppModelContainerStore {
-    private static let schema = Schema([
-        GameSession.self,
-        GameSettlement.self,
-        SettlementPlayer.self
-    ])
+nonisolated enum NutsGoSchemaV1: VersionedSchema {
+    static let versionIdentifier = Schema.Version(1, 0, 0)
 
-    private var persistentContainer: ModelContainer?
+    static var models: [any PersistentModel.Type] {
+        [
+            GameSession.self,
+            GameSettlement.self,
+            SettlementPlayer.self
+        ]
+    }
+}
 
-    func container() -> ModelContainer {
-        if let existing = persistentContainer {
-            return existing
-        }
-        let container: ModelContainer
-        do {
-            container = try ModelContainer(for: Self.schema)
-        } catch {
-            container = makeInMemoryContainer()
-        }
-        #if DEBUG
-        MockSeedData.seedIfEmpty(into: container.mainContext)
-        #endif
-        persistentContainer = container
-        return container
+nonisolated enum NutsGoMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] {
+        [NutsGoSchemaV1.self]
     }
 
-    private func makeInMemoryContainer() -> ModelContainer {
+    static var stages: [MigrationStage] {
+        []
+    }
+}
+
+/// Manages the local versioned SwiftData container and surfaces an explicit warning
+/// if persistent disk storage fails to open and falls back to temporary memory storage.
+@MainActor
+@Observable
+final class AppModelContainerStore {
+    private static let schema = Schema(versionedSchema: NutsGoSchemaV1.self)
+
+    let container: ModelContainer
+    let isUsingTemporaryMemoryStore: Bool
+    var showStorageFallbackAlert: Bool
+
+    init() {
+        do {
+            let config = ModelConfiguration(schema: Self.schema)
+            let persistent = try ModelContainer(
+                for: Self.schema,
+                migrationPlan: NutsGoMigrationPlan.self,
+                configurations: [config]
+            )
+            #if DEBUG
+            MockSeedData.seedIfEmpty(into: persistent.mainContext)
+            #endif
+            self.container = persistent
+            self.isUsingTemporaryMemoryStore = false
+            self.showStorageFallbackAlert = false
+        } catch {
+            self.container = Self.makeInMemoryContainer()
+            self.isUsingTemporaryMemoryStore = true
+            self.showStorageFallbackAlert = true
+        }
+    }
+
+    private static func makeInMemoryContainer() -> ModelContainer {
         let memoryConfig = ModelConfiguration(schema: Self.schema, isStoredInMemoryOnly: true)
         do {
             return try ModelContainer(for: Self.schema, configurations: [memoryConfig])
@@ -79,7 +106,7 @@ struct NutsGoApp: App {
                 .environment(appLock)
                 .environment(tipJar)
                 .environment(\.locale, preferences.resolvedLocale)
-                .modelContainer(containerStore.container())
+                .modelContainer(containerStore.container)
 
                 if shouldShowPrivacyShield {
                     PrivacyShieldView()
@@ -87,6 +114,14 @@ struct NutsGoApp: App {
                 }
             }
             .preferredColorScheme(preferences.appearanceMode.preferredColorScheme)
+            .alert(
+                L10n.tr("storage.fallback.title", fallback: "本地存储加载异常"),
+                isPresented: $containerStore.showStorageFallbackAlert
+            ) {
+                Button(L10n.tr("common.ok", fallback: "知道了"), role: .cancel) {}
+            } message: {
+                Text(L10n.tr("storage.fallback.msg", fallback: "本机数据库未能正常打开，当前已临时切换至内存模式，关闭应用后新录入的记录不会被保存。建议重启应用、检查手机可用存储空间，或在恢复正常后通过 JSON 备份还原数据。"))
+            }
             .onAppear {
                 preferences.applyWindowAppearance()
             }

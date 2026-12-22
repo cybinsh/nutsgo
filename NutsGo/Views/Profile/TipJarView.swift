@@ -87,7 +87,7 @@ struct TipJarView: View {
                     .font(.title3.weight(.bold))
                     .foregroundStyle(.primary)
 
-                Text(L10n.fmt("tip.hero.body", fallback: "「%@」是一款独立开发的纯本地记账工具，纯净无广告。如果它在聚会记分时帮到了你，欢迎随心打赏支持后续打磨。", AppBranding.displayName))
+                Text(L10n.fmt("tip.hero.body", fallback: "「%@」是一款独立开发的纯本地记分与统计工具，纯净无广告。如果它在聚会记分时帮到了你，欢迎随心打赏支持后续打磨。", AppBranding.displayName))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

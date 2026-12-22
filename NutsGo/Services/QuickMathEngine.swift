@@ -15,7 +15,7 @@ enum QuickMathCategory: String, CaseIterable, Identifiable, Sendable {
         case .matchups: return L10n.tr("quickmath.cat.matchups", fallback: "经典对决")
         case .flopHits: return L10n.tr("quickmath.cat.flop_hits", fallback: "成牌概率")
         case .draws: return L10n.tr("quickmath.cat.draws", fallback: "听牌补牌")
-        case .potOdds: return L10n.tr("quickmath.cat.pot_odds", fallback: "底池赔率")
+        case .potOdds: return L10n.tr("quickmath.cat.pot_odds", fallback: "池分比例")
         }
     }
 }
@@ -262,7 +262,7 @@ enum QuickMathEngine {
             ),
             ProbabilityReferenceItem(
                 id: "backdoor_flush",
-                title: L10n.tr("quickmath.prob.backdoor_flush.title", fallback: "后门买花"),
+                title: L10n.tr("quickmath.prob.backdoor_flush.title", fallback: "后门听花"),
                 detail: "≈ 1.5 Outs",
                 probability: backdoorFlush,
                 ratioText: formatOddsAgainst(backdoorFlush),
@@ -289,14 +289,14 @@ enum QuickMathEngine {
 
     nonisolated static var commonDraws: [DrawReferenceItem] {
         let specs: [(id: String, name: String, subtitle: String, outs: Int)] = [
-            ("flush_draw", L10n.tr("quickmath.draw.flush_draw.name", fallback: "翻牌买花"), L10n.tr("quickmath.draw.flush_draw.sub", fallback: "同花听牌"), 9),
+            ("flush_draw", L10n.tr("quickmath.draw.flush_draw.name", fallback: "翻牌听花"), L10n.tr("quickmath.draw.flush_draw.sub", fallback: "同花听牌"), 9),
             ("oesd", L10n.tr("quickmath.draw.oesd.name", fallback: "两头顺"), "OESD", 8),
             ("gutshot", L10n.tr("quickmath.draw.gutshot.name", fallback: "卡顺"), "Gutshot", 4),
             ("flush_oesd", L10n.tr("quickmath.draw.flush_oesd.name", fallback: "花 + 两头顺"), L10n.tr("quickmath.draw.flush_oesd.sub", fallback: "超级听牌"), 15),
             ("flush_gutshot", L10n.tr("quickmath.draw.flush_gutshot.name", fallback: "花 + 卡顺"), L10n.tr("quickmath.draw.flush_gutshot.sub", fallback: "复合听牌"), 12),
             ("two_overcards", L10n.tr("quickmath.draw.two_overcards.name", fallback: "两张高牌"), "Overcards", 6),
-            ("pair_to_trips_2p", L10n.tr("quickmath.draw.pair_to_trips.name", fallback: "一对买三条/两对"), L10n.tr("quickmath.draw.pair_to_trips.sub", fallback: "5 补牌"), 5),
-            ("set_to_boat_flop", L10n.tr("quickmath.draw.set_to_boat.name", fallback: "暗三买葫芦"), L10n.tr("quickmath.draw.set_to_boat.sub", fallback: "翻7 / 转10"), 7)
+            ("pair_to_trips_2p", L10n.tr("quickmath.draw.pair_to_trips.name", fallback: "一对听三条/两对"), L10n.tr("quickmath.draw.pair_to_trips.sub", fallback: "5 补牌"), 5),
+            ("set_to_boat_flop", L10n.tr("quickmath.draw.set_to_boat.name", fallback: "暗三听葫芦"), L10n.tr("quickmath.draw.set_to_boat.sub", fallback: "翻7 / 转10"), 7)
         ]
 
         return specs.map { spec in
@@ -426,7 +426,7 @@ enum QuickMathEngine {
                 group: groupName,
                 heroHand: "QQ",
                 villainHand: "AKo",
-                tag: L10n.tr("quickmath.matchup.tag.race", fallback: "跑马"),
+                tag: L10n.tr("quickmath.matchup.tag.race", fallback: "势均力敌"),
                 heroEquity: 0.5680,
                 villainEquity: 0.4320
             ),

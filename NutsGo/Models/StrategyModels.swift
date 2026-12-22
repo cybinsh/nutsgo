@@ -468,7 +468,7 @@ nonisolated struct PreflopRangeSpot: Identifiable, Equatable, Sendable {
         case .facingOpenBigPosVsLate:
             return L10n.fmt(
                 "strategy.summary.facing_open_bb_late",
-                fallback: "%@ 面对宽幅的 %@ 开池享有极佳防守赔率，总防守频率达 %@，以宽幅跟分为主并穿插 %@ 极化 3-Bet 反制。",
+                fallback: "%@ 面对宽幅的 %@ 开池享有极佳防守比例，总防守频率达 %@，以宽幅跟分为主并穿插 %@ 极化 3-Bet 反制。",
                 hero, villain, vpipPct, aggPct
             )
         case .facingOpenBigPosVsSb:

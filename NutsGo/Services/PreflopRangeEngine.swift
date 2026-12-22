@@ -462,7 +462,7 @@ nonisolated enum PreflopRangeEngine {
 
             if freq.call >= 0.85 {
                 if spot.heroPosition == .bb {
-                    return L10n.fmt("strategy.note.facing_open.call_bb", fallback: "%@ 在大位置拥有较优入池赔率且能保留翻后可玩性，面对 %@ 开池以跟分防守为主。", code, villainCode)
+                    return L10n.fmt("strategy.note.facing_open.call_bb", fallback: "%@ 在大位置拥有较优入池比例且能保留翻后可玩性，面对 %@ 开池以跟分防守为主。", code, villainCode)
                 }
                 if isIP {
                     return L10n.fmt("strategy.note.facing_open.call_ip", fallback: "%@ 面对 %@ 开池选择跟分，借助有位置优势在翻后稳健实现胜率并控制池子规模。", code, villainCode)

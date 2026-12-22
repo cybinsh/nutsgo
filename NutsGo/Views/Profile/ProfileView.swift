@@ -619,7 +619,7 @@ private struct PrivacyPolicyView: View {
 
                 policyBlock(
                     title: L10n.tr("privacy.p2.title", fallback: "2. 系统权限说明"),
-                    body: L10n.tr("privacy.p2.body", fallback: "• 面容 ID / 触控 ID：仅在开启隐私密码后用于本机快速解锁，生物特征信息由 Apple 系统安全处理，本应用无法获取。\n• 照片（仅添加权限）：仅在你主动点击保存对局结算长图到相册时使用，本应用不会读取你相册中的任何现有照片。")
+                    body: L10n.tr("privacy.p2.body", fallback: "• 面容 ID / 触控 ID：仅在开启隐私密码后用于本机快速解锁，生物特征信息由 Apple 系统安全处理，本应用无法获取。\n• 照片（仅添加权限）：仅在你主动点击保存对局汇总长图到相册时使用，本应用不会读取你相册中的任何现有照片。")
                 )
 
                 policyBlock(

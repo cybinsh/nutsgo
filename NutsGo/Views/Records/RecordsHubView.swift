@@ -367,7 +367,7 @@ struct RecordsHubView: View {
     private var batchDeleteAlertMessage: String {
         segment == .personal
             ? L10n.tr("records.batch_delete.msg_personal", fallback: "删除后无法撤销，将从个人战绩和统计数据中永久移除。")
-            : L10n.tr("records.batch_delete.msg_settlement", fallback: "选中对局的结算记录和本地存档文件将被删除，无法撤销。")
+            : L10n.tr("records.batch_delete.msg_settlement", fallback: "选中对局的积分记录和本地存档文件将被删除，无法撤销。")
     }
 
     private var batchEditBottomBar: some View {

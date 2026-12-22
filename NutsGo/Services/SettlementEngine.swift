@@ -206,10 +206,10 @@ enum SettlementEngine {
         let loc = location.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             ? L10n.tr("settlement.share.default_location", fallback: "对局记录")
             : location
-        lines.append(L10n.fmt("settlement.share.header", fallback: "📋 %@ %@ 对局结算单", AppFormatters.fullDate(date), loc))
+        lines.append(L10n.fmt("settlement.share.header", fallback: "📋 %@ %@ 对局积分汇总", AppFormatters.fullDate(date), loc))
         lines.append(L10n.fmt(
             "settlement.share.totals",
-            fallback: "总买入：%@ ｜ 总带出：%@",
+            fallback: "总初始分：%@ ｜ 总结束分：%@",
             AppFormatters.plainCurrency(summary.totalBuyIn),
             AppFormatters.plainCurrency(summary.totalCashOut)
         ))
@@ -244,13 +244,13 @@ enum SettlementEngine {
                 let adjText = AppFormatters.signedCurrency(player.adjustment)
                 lines.append(L10n.fmt(
                     "settlement.share.player_line_adj",
-                    fallback: "• %@：%@（买%@ / 带%@，配平%@）",
+                    fallback: "• %@：%@（起%@ / 终%@，配平%@）",
                     player.name, netText, buyText, outText, adjText
                 ))
             } else {
                 lines.append(L10n.fmt(
                     "settlement.share.player_line",
-                    fallback: "• %@：%@（买%@ / 带%@）",
+                    fallback: "• %@：%@（起%@ / 终%@）",
                     player.name, netText, buyText, outText
                 ))
             }
@@ -258,7 +258,7 @@ enum SettlementEngine {
 
         if !transfers.isEmpty {
             lines.append("")
-            lines.append(L10n.tr("settlement.share.transfers_section", fallback: "【最简结算方案】"))
+            lines.append(L10n.tr("settlement.share.transfers_section", fallback: "【积分冲抵方案】"))
             for t in transfers {
                 lines.append(L10n.fmt(
                     "settlement.share.transfer_line",
