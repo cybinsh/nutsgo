@@ -23,13 +23,13 @@ func testPasscodeHasher() {
 }
 
 func testAppLockLifecycle() {
-    let suiteName = "com.chenyibo.nutsgo.appLockTests.\(UUID().uuidString)"
+    let suiteName = "com.cybinsh.nutsgo.appLockTests.\(UUID().uuidString)"
     let defaults = UserDefaults(suiteName: suiteName)!
     defer { defaults.removePersistentDomain(forName: suiteName) }
 
     let manager = AppLockManager(
         defaults: defaults,
-        keychainService: "com.chenyibo.nutsgo.appLockTests.\(UUID().uuidString)",
+        keychainService: "com.cybinsh.nutsgo.appLockTests.\(UUID().uuidString)",
         allowUserDefaultsFallback: true
     )
     assertTrue(!manager.isPasscodeEnabled, "Passcode disabled by default on fresh install")
