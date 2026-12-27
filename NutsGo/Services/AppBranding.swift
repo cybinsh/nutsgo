@@ -9,6 +9,8 @@ enum AppBranding {
     static let websiteURL = URL(string: "https://cybinsh.github.io/nutsgo/")!
     static let privacyPolicyURL = URL(string: "https://cybinsh.github.io/nutsgo/privacy.html")!
     static let supportURL = URL(string: "https://cybinsh.github.io/nutsgo/support.html")!
+    nonisolated static let appStoreID = "6852786307"
+    nonisolated static let appStoreReviewURL = URL(string: "https://apps.apple.com/app/id\(appStoreID)?action=write-review")!
 
     nonisolated static var displayName: String {
         if let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String,

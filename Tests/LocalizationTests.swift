@@ -79,11 +79,12 @@ struct LocalizationTests {
         testSourceKeyReferencesExistInCatalog()
         testTieredComplianceAcrossCatalogsAndStrategyEngine()
         testLiveRuntimeLanguageSwitching()
+        testAppStoreReviewBrandingAndLocalization()
 
         L10n.clearTestingCatalog()
 
         if failures.isEmpty {
-            print("ALL LOCALIZATION TESTS PASSED (5 suites)")
+            print("ALL LOCALIZATION TESTS PASSED (6 suites)")
         } else {
             fputs("FAILED \(failures.count) assertions\n", stderr)
             exit(1)
@@ -285,5 +286,53 @@ struct LocalizationTests {
             appName: "NutsGo"
         )
         expect(shareEn.contains("Game Summary") && shareEn.contains("[Player Standings]"), "en share text localized")
+    }
+
+    private static func testAppStoreReviewBrandingAndLocalization() {
+        expectEqual(AppBranding.appStoreID, "6852786307", "App Store ID matches configured Apple ID")
+        expectEqual(
+            AppBranding.appStoreReviewURL.absoluteString,
+            "https://apps.apple.com/app/id6852786307?action=write-review",
+            "App Store review URL matches write-review endpoint"
+        )
+
+        let components = URLComponents(url: AppBranding.appStoreReviewURL, resolvingAgainstBaseURL: false)
+        expectEqual(components?.scheme, "https", "Review URL uses https")
+        expectEqual(components?.host, "apps.apple.com", "Review URL host is apps.apple.com")
+        expectEqual(components?.path, "/app/id\(AppBranding.appStoreID)", "Review URL path embeds App Store ID")
+        let actionParam = components?.queryItems?.first(where: { $0.name == "action" })?.value
+        expectEqual(actionParam, "write-review", "Review URL includes action=write-review")
+
+        let mainCatalog = extractCatalog(at: "NutsGo/AppStrings.xcstrings")
+        guard let rateLocalizations = mainCatalog["profile.support.rate"] else {
+            expect(false, "AppStrings.xcstrings contains profile.support.rate")
+            return
+        }
+
+        let prohibitedReviewTerms = [
+            "5 star", "five star", "good review", "positive review",
+            "好评", "好評", "五星", "5星", "5つ星", "별 5",
+            "5 stern", "5 estrella", "5 étoile", "5 estrela", "5 ดาว", "5 sao"
+        ]
+
+        expect(L10n.loadCatalogForTesting(at: "NutsGo/AppStrings.xcstrings"), "Catalog loaded for rating key check")
+        for lang in AppLanguage.explicitLanguages {
+            let value = rateLocalizations[lang.rawValue] ?? ""
+            expect(!value.isEmpty, "profile.support.rate has non-empty translation for \(lang.rawValue)")
+
+            L10n.activeLanguage = lang
+            let resolved = L10n.tr("profile.support.rate")
+            expectEqual(resolved, value, "L10n resolves profile.support.rate for \(lang.rawValue)")
+
+            let lower = value.lowercased()
+            for forbidden in prohibitedReviewTerms {
+                expect(!lower.contains(forbidden), "profile.support.rate (\(lang.rawValue)) must not contain '\(forbidden)'")
+            }
+        }
+
+        L10n.activeLanguage = .zhHans
+        expectEqual(L10n.tr("profile.support.rate"), "在 App Store 评分", "zh-Hans rating label")
+        L10n.activeLanguage = .en
+        expectEqual(L10n.tr("profile.support.rate"), "Rate NutsGo", "en rating label")
     }
 }
