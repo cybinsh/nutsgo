@@ -8,6 +8,7 @@ struct ProfileView: View {
     let settlements: [GameSettlement]
 
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.openURL) private var openURL
     @Environment(AppPreferences.self) private var preferences
     @Environment(AppLockManager.self) private var appLock
     @Environment(TipJarStore.self) private var tipJar
@@ -409,6 +410,25 @@ struct ProfileView: View {
 
     private var supportSection: some View {
         Section {
+            Button {
+                AppTheme.hapticSelection()
+                openURL(AppBranding.appStoreReviewURL)
+            } label: {
+                HStack {
+                    Label {
+                        Text(L10n.tr("profile.support.rate", fallback: "在 App Store 评分"))
+                            .foregroundStyle(.primary)
+                    } icon: {
+                        Image(systemName: "star.bubble")
+                    }
+                    Spacer()
+                    Image(systemName: "arrow.up.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+
             NavigationLink {
                 ContactUsView(email: contactEmail)
             } label: {
