@@ -3,10 +3,10 @@ import Observation
 import StoreKit
 
 enum TipTier: String, CaseIterable, Identifiable, Sendable {
-    case coffee = "com.chenyibo.nutsgo.tip.coffee"
-    case milkTea = "com.chenyibo.nutsgo.tip.milktea"
-    case meal = "com.chenyibo.nutsgo.tip.meal"
-    case feast = "com.chenyibo.nutsgo.tip.feast"
+    case coffee = "com.cybinsh.nutsgo.tip.coffee"
+    case milkTea = "com.cybinsh.nutsgo.tip.milktea"
+    case meal = "com.cybinsh.nutsgo.tip.meal"
+    case feast = "com.cybinsh.nutsgo.tip.feast"
 
     var id: String { rawValue }
     var productID: String { rawValue }

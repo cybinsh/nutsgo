@@ -123,7 +123,7 @@ struct TipJarTests {
         for id in ids {
             expect(!id.lowercased().contains("buyin"), "product ID \(id) must not contain buyin")
             expect(!id.lowercased().contains("poker"), "product ID \(id) must not contain poker")
-            expect(id.hasPrefix("com.chenyibo.nutsgo.tip."), "product ID \(id) uses neutral prefix")
+            expect(id.hasPrefix("com.cybinsh.nutsgo.tip."), "product ID \(id) uses neutral prefix")
         }
     }
 }

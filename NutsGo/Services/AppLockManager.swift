@@ -75,7 +75,7 @@ private enum PasscodeKeychain {
 @Observable
 final class AppLockManager {
     static let passcodeLength = 4
-    static let defaultKeychainService = "com.chenyibo.nutsgo.applock"
+    static let defaultKeychainService = "com.cybinsh.nutsgo.applock"
 
     private enum Keys {
         static let enabled = "nutsgo.appLock.enabled"

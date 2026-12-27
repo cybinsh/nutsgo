@@ -73,7 +73,7 @@
           "locale": "fr_FR"
         }
       ],
-      "productID": "com.chenyibo.nutsgo.tip.coffee",
+      "productID": "com.cybinsh.nutsgo.tip.coffee",
       "referenceName": "Tip Coffee",
       "type": "Consumable"
     },
@@ -138,7 +138,7 @@
           "locale": "fr_FR"
         }
       ],
-      "productID": "com.chenyibo.nutsgo.tip.milktea",
+      "productID": "com.cybinsh.nutsgo.tip.milktea",
       "referenceName": "Tip Milk Tea",
       "type": "Consumable"
     },
@@ -203,7 +203,7 @@
           "locale": "fr_FR"
         }
       ],
-      "productID": "com.chenyibo.nutsgo.tip.meal",
+      "productID": "com.cybinsh.nutsgo.tip.meal",
       "referenceName": "Tip Meal",
       "type": "Consumable"
     },
@@ -268,7 +268,7 @@
           "locale": "fr_FR"
         }
       ],
-      "productID": "com.chenyibo.nutsgo.tip.feast",
+      "productID": "com.cybinsh.nutsgo.tip.feast",
       "referenceName": "Tip Feast",
       "type": "Consumable"
     }
